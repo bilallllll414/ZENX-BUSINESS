@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZENX BUSINESS — Supabase Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            zenx: {
+              primary: '#1677FF',
+              hover: '#0958D9',
+              light: '#E6F4FF',
+              soft: '#BAE0FF',
+              darkbg: '#0B1120',
+              darkcard: '#131C31',
+              darkborder: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(22, 119, 255, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(22, 119, 255, 0.5); }
+
+    /* Rainbow Verified Badge Animation */
+    @keyframes rainbowSpin {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+    .badge-rainbow {
+      background: linear-gradient(135deg, #FF3B30, #FF9500, #FFCC00, #34C759, #007AFF, #AF52DE);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowSpin 3.5s linear infinite;
+    }
+
+    /* Chat Wallpapers */
+    .wp-default {
+      background-color: #F4F8FF;
+      background-image: radial-gradient(#1677FF1A 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+    }
+    .dark .wp-default {
+      background-color: #0B1120;
+      background-image: radial-gradient(#1677FF25 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+    }
+    .wp-blue-wave {
+      background: linear-gradient(135deg, #E6F4FF 0%, #F8FBFF 50%, #D6E9FF 100%);
+    }
+    .dark .wp-blue-wave {
+      background: linear-gradient(135deg, #0D192E 0%, #0B1120 50%, #102342 100%);
+    }
+    .wp-minimal { background-color: #FFFFFF; }
+    .dark .wp-minimal { background-color: #0F172A; }
+
+    /* Smooth Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-msg { animation: fadeSlideUp 0.2s ease-out forwards; }
+
+    @keyframes pulseTyping {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot:nth-child(1) { animation: pulseTyping 1.3s infinite 0s; }
+    .typing-dot:nth-child(2) { animation: pulseTyping 1.3s infinite 0.2s; }
+    .typing-dot:nth-child(3) { animation: pulseTyping 1.3s infinite 0.4s; }
+
+    @keyframes storyProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .story-bar-active { animation: storyProgress 5s linear forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-zenx-darkbg dark:text-slate-100 transition-colors duration-200 overflow-hidden h-screen w-screen select-none">
+
+  <!-- GLOBAL TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- SIMULATED GMAIL SMTP OTP INBOX BANNER -->
+  <div id="gmail-sim-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[130] w-[94%] max-w-md bg-white dark:bg-zenx-darkcard border-2 border-zenx-primary shadow-2xl rounded-2xl p-4 transition-all duration-300">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-500 flex items-center justify-center shrink-0 text-lg">
+        <i class="fa-solid fa-envelope-open-text"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zenx-primary">Gmail SMTP • ZENX BUSINESS</span>
+          <button onclick="closeGmailBanner()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p id="gmail-sim-to" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Kepada: user@gmail.com</p>
+        <p class="text-xs font-medium mt-1">Kode OTP Verifikasi Akun ZENX Anda:</p>
+        <div class="mt-2 flex items-center justify-between bg-zenx-light dark:bg-slate-800 px-3 py-2 rounded-xl border border-zenx-soft dark:border-slate-700">
+          <span id="gmail-sim-code" class="text-xl font-extrabold tracking-[0.25em] text-zenx-primary">123456</span>
+          <button onclick="autoFillOtp()" class="text-xs font-semibold bg-zenx-primary hover:bg-zenx-hover text-white px-3 py-1.5 rounded-lg transition">
+            Tempel OTP
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1.5"><i class="fa-regular fa-clock mr-1"></i>Berlaku 5 menit • Hanya bisa digunakan sekali</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       1. AUTHENTICATION SCREEN (LOGIN & GMAIL OTP REGISTRATION)
+       ===================================================================== -->
+  <div id="auth-screen" class="h-full w-full flex items-center justify-center p-4 bg-gradient-to-br from-[#E6F4FF] via-white to-[#BAE0FF] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#132342] overflow-y-auto">
+    <div class="w-full max-w-md bg-white/95 dark:bg-zenx-darkcard/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-blue-100 dark:border-slate-800 p-6 sm:p-8 my-auto transition-all">
+      <!-- Brand Header -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-zenx-primary to-sky-400 text-white shadow-lg shadow-blue-500/30 mb-3">
+          <i class="fa-solid fa-paper-plane text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">ZENX <span class="text-zenx-primary">BUSINESS</span></h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Komunikasi Bisnis Modern, Aman & Terverifikasi</p>
+      </div>
+
+      <!-- BANNED ACCOUNT ALERT BOX -->
+      <div id="ban-alert-box" class="hidden mb-5 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 rounded-2xl p-4 text-red-700 dark:text-red-300">
+        <div class="flex items-center gap-2 font-bold text-sm mb-1">
+          <i class="fa-solid fa-ban text-red-600"></i>
+          <span>AKUN SEDANG DIBLOKIR (BANNED)</span>
+        </div>
+        <p id="ban-alert-reason" class="text-xs mt-1">Alasan: Pelanggaran kebijakan layanan.</p>
+        <div class="mt-2 pt-2 border-t border-red-200/70 dark:border-red-800/70 flex items-center justify-between text-xs font-semibold">
+          <span>Sisa Waktu Ban:</span>
+          <span id="ban-alert-timer" class="font-mono bg-red-100 dark:bg-red-900/60 px-2 py-0.5 rounded-lg text-red-700 dark:text-red-200">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div id="auth-tabs" class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl mb-6">
+        <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-zenx-darkcard text-zenx-primary shadow-sm transition">Masuk</button>
+        <button id="tab-register" onclick="switchAuthTab('register')" class="py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition">Daftar Gmail</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Username ZENX atau Gmail</label>
+          <div class="relative">
+            <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="login-identifier" type="text" required placeholder="alex_pratama atau alex@gmail.com"
+              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 focus:outline-none focus:border-zenx-primary focus:ring-2 focus:ring-zenx-primary/20 transition" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Password ZENX BUSINESS</label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-zenx-primary cursor-pointer font-medium">
+              <input id="login-require-otp" type="checkbox" class="rounded text-zenx-primary focus:ring-0" />
+              <span>Kirim OTP Gmail</span>
+            </label>
+          </div>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="login-password" type="password" required placeholder="Masukkan password akun"
+              class="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 focus:outline-none focus:border-zenx-primary focus:ring-2 focus:ring-zenx-primary/20 transition" />
+            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-zenx-primary hover:bg-zenx-hover text-white font-semibold text-sm shadow-lg shadow-blue-500/25 transition active:scale-[0.99]">
+          Masuk ke ZENX BUSINESS <i class="fa-solid fa-arrow-right ml-1.5"></i>
+        </button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" onsubmit="handleRegisterStep1(event)" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Alamat Gmail</label>
+          <div class="relative">
+            <i class="fa-brands fa-google absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="reg-gmail" type="email" required placeholder="namaanda@gmail.com"
+              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 focus:outline-none focus:border-zenx-primary transition" />
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-shield-check text-zenx-primary mr-1"></i>Tidak meminta password Gmail. OTP dikirim melalui Gmail SMTP pengelola.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Buat Username ZENX BUSINESS</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-bold">@</span>
+            <input id="reg-username" type="text" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" placeholder="username_zenx"
+              class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 focus:outline-none focus:border-zenx-primary transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Tampilan (bisa diubah nanti)</label>
+          <input id="reg-display-name" type="text" maxlength="40" placeholder="Nama yang ingin ditampilkan"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 focus:outline-none focus:border-zenx-primary transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Buat Password Khusus ZENX BUSINESS</label>
+          <div class="relative">
+            <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="reg-password" type="password" required minlength="6" placeholder="Minimal 6 karakter (di-hash aman)"
+              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 focus:outline-none focus:border-zenx-primary transition" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-zenx-primary hover:bg-zenx-hover text-white font-semibold text-sm shadow-lg shadow-blue-500/25 transition">
+          Kirim Kode OTP 6 Digit <i class="fa-solid fa-paper-plane ml-1.5"></i>
+        </button>
+      </form>
+
+      <!-- OTP VERIFICATION STEP -->
+      <div id="otp-step" class="hidden space-y-4">
+        <div class="bg-zenx-light dark:bg-slate-800/80 border border-zenx-soft dark:border-slate-700 rounded-2xl p-4 text-center">
+          <div class="w-11 h-11 rounded-full bg-zenx-primary/15 text-zenx-primary flex items-center justify-center mx-auto mb-2 text-lg">
+            <i class="fa-solid fa-envelope-circle-check"></i>
+          </div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Verifikasi OTP 6 Digit</h3>
+          <p id="otp-target-email" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kode dikirim ke email@gmail.com</p>
+          <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-xs font-semibold text-zenx-primary border border-blue-100 dark:border-slate-700">
+            <i class="fa-regular fa-clock"></i>
+            <span>Berlaku: <span id="otp-countdown" class="font-mono">05:00</span></span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-center text-slate-600 dark:text-slate-300 mb-2">Masukkan 6 Digit Kode OTP</label>
+          <input id="otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="• • • • • •"
+            class="w-full text-center text-2xl font-extrabold tracking-[0.4em] py-3 rounded-xl border-2 border-zenx-primary/40 focus:border-zenx-primary bg-slate-50 dark:bg-slate-900 focus:outline-none transition" />
+        </div>
+
+        <button onclick="verifyOtpSubmission()" class="w-full py-3 rounded-xl bg-zenx-primary hover:bg-zenx-hover text-white font-semibold text-sm shadow-lg shadow-blue-500/25 transition">
+          Verifikasi & Lanjutkan <i class="fa-solid fa-check-circle ml-1.5"></i>
+        </button>
+
+        <div class="flex items-center justify-between text-xs">
+          <button onclick="cancelOtpStep()" class="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
+          </button>
+          <button onclick="resendOtp()" class="text-zenx-primary hover:underline font-semibold">
+            Kirim Ulang OTP
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Theme Switcher -->
+      <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span>© 2026 ZENX BUSINESS</span>
+        <button onclick="toggleDarkMode()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary transition">
+          <i id="auth-theme-icon" class="fa-solid fa-moon"></i>
+          <span id="auth-theme-text">Mode Gelap</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN APPLICATION WORKSPACE
+       ===================================================================== -->
+  <div id="main-app" class="hidden h-full w-full flex flex-col md:flex-row overflow-hidden bg-white dark:bg-zenx-darkbg">
+
+    <!-- NAVIGATION RAIL (Desktop Left / Mobile Bottom) -->
+    <nav class="order-2 md:order-1 w-full md:w-[74px] h-16 md:h-full bg-white dark:bg-zenx-darkcard border-t md:border-t-0 md:border-r border-slate-200/80 dark:border-slate-800 flex md:flex-col items-center justify-around md:justify-between py-1 md:py-4 px-2 z-30 shrink-0">
+      <!-- Brand Logo (Desktop) -->
+      <div class="hidden md:flex flex-col items-center gap-1">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-zenx-primary to-sky-400 text-white flex items-center justify-center shadow-md shadow-blue-500/20 font-extrabold text-lg">
+          Z
+        </div>
+        <span class="text-[9px] font-extrabold tracking-widest text-zenx-primary">ZENX</span>
+      </div>
+
+      <!-- Main Navigation Icons -->
+      <div class="flex md:flex-col items-center justify-around w-full md:w-auto gap-0.5 md:gap-2.5">
+        <button onclick="switchMainTab('chats')" id="nav-chats" class="nav-btn relative flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-zenx-primary bg-zenx-light dark:bg-blue-950/60 transition">
+          <i class="fa-solid fa-comment-dots text-base sm:text-lg"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Chat</span>
+          <span id="unread-total-badge" class="absolute top-1.5 right-2 min-w-[16px] h-4 px-1 rounded-full bg-zenx-primary text-white text-[10px] font-bold flex items-center justify-center">3</span>
+        </button>
+
+        <button onclick="switchMainTab('status')" id="nav-status" class="nav-btn relative flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-circle-notch text-base sm:text-lg"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Status</span>
+          <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-zenx-primary"></span>
+        </button>
+
+        <button onclick="switchMainTab('communities')" id="nav-communities" class="nav-btn flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-users-rectangle text-base sm:text-lg"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Komunitas</span>
+        </button>
+
+        <button onclick="switchMainTab('channels')" id="nav-channels" class="nav-btn flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-tower-broadcast text-base sm:text-lg"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Channel</span>
+        </button>
+
+        <button onclick="switchMainTab('calls')" id="nav-calls" class="nav-btn flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-phone text-base sm:text-lg"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Panggilan</span>
+        </button>
+
+        <!-- Admin Panel Button (Visible ONLY for zenxdev) -->
+        <button onclick="openAdminPanel()" id="nav-admin" class="hidden flex-col items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/30 hover:opacity-95 transition" title="Admin Panel ZENX BUSINESS">
+          <i class="fa-solid fa-shield-halved text-base sm:text-lg"></i>
+          <span class="text-[9px] font-bold mt-0.5">Admin</span>
+        </button>
+      </div>
+
+      <!-- Bottom Profile & Settings -->
+      <div class="flex md:flex-col items-center gap-2">
+        <button onclick="switchMainTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-gear text-base sm:text-lg"></i>
+          <span class="text-[10px] font-semibold mt-0.5 md:hidden">Setelan</span>
+        </button>
+
+        <button onclick="openProfileModal()" class="hidden md:block relative group" title="Profil Pengguna & ZENX ID">
+          <img id="nav-user-avatar" src="https://placehold.co/100x100/1677FF/FFFFFF?text=Z" alt="Avatar" class="w-10 h-10 rounded-full object-cover ring-2 ring-zenx-primary/40 group-hover:ring-zenx-primary transition" />
+          <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-zenx-darkcard"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- SIDEBAR LIST PANEL -->
+    <aside id="sidebar-panel" class="order-1 md:order-2 w-full md:w-[370px] lg:w-[400px] h-[calc(100%-4rem)] md:h-full bg-white dark:bg-zenx-darkcard border-r border-slate-200/80 dark:border-slate-800 flex flex-col shrink-0">
+
+      <!-- Sidebar Header -->
+      <div class="px-4 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="sidebar-title" class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">ZENX <span class="text-zenx-primary">BUSINESS</span></h2>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary flex items-center justify-center transition" title="Mode Terang / Gelap">
+              <i id="header-theme-icon" class="fa-solid fa-moon text-sm"></i>
+            </button>
+            <button onclick="openNewChatModal()" class="w-9 h-9 rounded-xl bg-zenx-light dark:bg-blue-950/70 text-zenx-primary hover:bg-zenx-primary hover:text-white flex items-center justify-center transition" title="Percakapan / Grup Baru">
+              <i class="fa-solid fa-pen-to-square text-sm"></i>
+            </button>
+            <button onclick="openProfileModal()" class="md:hidden w-9 h-9 rounded-full overflow-hidden border border-zenx-primary/40" title="Profil Saya">
+              <img id="mobile-user-avatar" src="https://placehold.co/100x100/1677FF/FFFFFF?text=Z" alt="Profil" class="w-full h-full object-cover" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="global-search-input" oninput="handleSidebarSearch(this.value)" type="text" placeholder="Cari chat, username, channel, atau pesan..."
+            class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl bg-slate-100/90 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-zenx-primary/30 transition" />
+        </div>
+
+        <!-- Chat Filter Pills -->
+        <div id="chat-filter-pills" class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-0.5">
+          <button onclick="setChatFilter('all')" id="filter-all" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-zenx-primary text-white transition">Semua</button>
+          <button onclick="setChatFilter('unread')" id="filter-unread" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-zenx-light transition">Belum Dibaca</button>
+          <button onclick="setChatFilter('groups')" id="filter-groups" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-zenx-light transition">Grup</button>
+          <button onclick="setChatFilter('archived')" id="filter-archived" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-zenx-light transition">Arsip (<span id="archived-count">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Sidebar Body -->
+      <div id="sidebar-content" class="flex-1 overflow-y-auto divide-y divide-slate-100/70 dark:divide-slate-800/60"></div>
+    </aside>
+
+    <!-- RIGHT CONVERSATION WORKSPACE -->
+    <main id="chat-workspace" class="hidden md:flex order-3 flex-1 h-full flex-col relative wp-default overflow-hidden">
+
+      <!-- Empty State -->
+      <div id="empty-chat-state" class="h-full w-full flex flex-col items-center justify-center p-8 text-center bg-white/70 dark:bg-zenx-darkbg/80 backdrop-blur-sm">
+        <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-zenx-primary to-sky-400 text-white flex items-center justify-center shadow-2xl shadow-blue-500/25 mb-5">
+          <i class="fa-solid fa-comments text-4xl"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">ZENX <span class="text-zenx-primary">BUSINESS</span> Web</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-2 leading-relaxed">
+          Kirim pesan real-time, lampirkan dokumen hingga 20 MB, buat grup bisnis terstruktur, dan ikuti channel resmi dalam satu platform biru-putih yang elegan.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="openNewChatModal()" class="px-5 py-2.5 rounded-xl bg-zenx-primary hover:bg-zenx-hover text-white text-xs font-semibold shadow-md shadow-blue-500/20 transition">
+            <i class="fa-solid fa-plus mr-1.5"></i> Percakapan Baru
+          </button>
+          <button onclick="switchMainTab('channels')" class="px-5 py-2.5 rounded-xl bg-zenx-light dark:bg-slate-800 text-zenx-primary dark:text-sky-400 text-xs font-semibold transition">
+            <i class="fa-solid fa-tower-broadcast mr-1.5"></i> Jelajahi Channel
+          </button>
+        </div>
+        <div class="mt-8 flex items-center gap-2 text-xs text-slate-400">
+          <i class="fa-solid fa-lock text-zenx-primary"></i>
+          <span>Proteksi Sesi & Identitas Terverifikasi ZENX ID</span>
+        </div>
+      </div>
+
+      <!-- Active Chat Container -->
+      <div id="active-chat-view" class="hidden h-full w-full flex flex-col">
+
+        <!-- Chat Header -->
+        <header class="h-16 px-3 sm:px-5 bg-white/95 dark:bg-zenx-darkcard/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between shrink-0 z-20">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="closeMobileChat()" class="md:hidden w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <div onclick="openChatInfoDrawer()" class="flex items-center gap-3 cursor-pointer min-w-0">
+              <div class="relative shrink-0">
+                <img id="chat-header-avatar" src="" alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700" />
+                <span id="chat-header-online-dot" class="hidden absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-zenx-darkcard"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 id="chat-header-name" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">Nama Kontak</h3>
+                  <span id="chat-header-badge"></span>
+                </div>
+                <p id="chat-header-status" class="text-xs text-zenx-primary font-medium truncate">Online</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 sm:gap-2">
+            <button onclick="startSimulatedCall('voice')" class="w-9 h-9 rounded-xl hover:bg-zenx-light dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary flex items-center justify-center transition" title="Panggilan Suara">
+              <i class="fa-solid fa-phone text-sm"></i>
+            </button>
+            <button onclick="startSimulatedCall('video')" class="w-9 h-9 rounded-xl hover:bg-zenx-light dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary flex items-center justify-center transition" title="Panggilan Video">
+              <i class="fa-solid fa-video text-sm"></i>
+            </button>
+            <button onclick="toggleInChatSearch()" class="w-9 h-9 rounded-xl hover:bg-zenx-light dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary flex items-center justify-center transition" title="Cari dalam Chat">
+              <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </button>
+            <button onclick="openChatInfoDrawer()" class="w-9 h-9 rounded-xl hover:bg-zenx-light dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary flex items-center justify-center transition" title="Info Kontak / Grup">
+              <i class="fa-solid fa-circle-info text-sm"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- In-Chat Search Bar -->
+        <div id="in-chat-search-bar" class="hidden px-4 py-2 bg-zenx-light/90 dark:bg-slate-800/95 border-b border-blue-200 dark:border-slate-700 flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-zenx-primary text-xs"></i>
+          <input id="in-chat-search-input" oninput="filterCurrentChatMessages(this.value)" type="text" placeholder="Cari kata kunci dalam percakapan ini..." class="flex-1 bg-transparent text-xs focus:outline-none" />
+          <button onclick="toggleInChatSearch()" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Pinned Message Banner -->
+        <div id="pinned-message-banner" class="hidden px-4 py-2 bg-white/95 dark:bg-zenx-darkcard/95 border-b border-blue-100 dark:border-slate-800 flex items-center justify-between gap-3 cursor-pointer" onclick="scrollToPinnedMessage()">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-1 h-7 rounded-full bg-zenx-primary shrink-0"></div>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-zenx-primary flex items-center gap-1"><i class="fa-solid fa-thumbtack"></i> Pesan Disematkan</p>
+              <p id="pinned-message-text" class="text-xs text-slate-600 dark:text-slate-300 truncate">Isi pesan yang disematkan...</p>
+            </div>
+          </div>
+          <button onclick="event.stopPropagation(); unpinCurrentMessage()" class="text-slate-400 hover:text-red-500 text-xs px-2 py-1" title="Lepas Pin">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Messages Scroll Area -->
+        <div id="messages-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3"></div>
+
+        <!-- Typing Indicator Bar -->
+        <div id="typing-indicator" class="hidden px-5 py-1.5 text-xs text-zenx-primary font-medium flex items-center gap-2">
+          <div class="flex items-center gap-1 bg-white dark:bg-zenx-darkcard px-2.5 py-1.5 rounded-full shadow-sm border border-blue-100 dark:border-slate-800">
+            <span class="typing-dot w-1.5 h-1.5 rounded-full bg-zenx-primary"></span>
+            <span class="typing-dot w-1.5 h-1.5 rounded-full bg-zenx-primary"></span>
+            <span class="typing-dot w-1.5 h-1.5 rounded-full bg-zenx-primary"></span>
+          </div>
+          <span id="typing-user-label">Sedang mengetik...</span>
+        </div>
+
+        <!-- Reply / Edit Preview Bar -->
+        <div id="reply-edit-bar" class="hidden px-4 py-2 bg-white dark:bg-zenx-darkcard border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-1 h-8 rounded-full bg-zenx-primary"></div>
+            <div class="min-w-0">
+              <p id="reply-edit-title" class="text-xs font-bold text-zenx-primary">Membalas pesan</p>
+              <p id="reply-edit-preview" class="text-xs text-slate-500 dark:text-slate-400 truncate">Teks pesan...</p>
+            </div>
+          </div>
+          <button onclick="clearReplyOrEdit()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Admin-Only Group Restriction Banner -->
+        <div id="admin-only-banner" class="hidden px-4 py-3 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <i class="fa-solid fa-lock text-zenx-primary mr-1.5"></i> Hanya <strong>Admin Grup</strong> yang dapat mengirim pesan di grup ini.
+        </div>
+
+        <!-- Chat Input Bar -->
+        <footer id="chat-input-footer" class="p-2.5 sm:p-3 bg-white dark:bg-zenx-darkcard border-t border-slate-200/80 dark:border-slate-800 flex items-end gap-2 shrink-0 relative">
+          <!-- Attachment Menu Popup -->
+          <div id="attachment-menu" class="hidden absolute bottom-16 left-3 bg-white dark:bg-zenx-darkcard border border-slate-200 dark:border-slate-700 shadow-2xl rounded-2xl p-2 w-56 z-30 space-y-1">
+            <button onclick="triggerFileUpload('image')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zenx-light dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+              <span class="w-7 h-7 rounded-lg bg-blue-100 text-zenx-primary flex items-center justify-center"><i class="fa-solid fa-image"></i></span>
+              Foto & Galeri
+            </button>
+            <button onclick="triggerFileUpload('video')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zenx-light dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+              <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-film"></i></span>
+              Video HD
+            </button>
+            <button onclick="triggerFileUpload('document')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zenx-light dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-file-lines"></i></span>
+              Dokumen (Maks 20 MB)
+            </button>
+          </div>
+
+          <input type="file" id="hidden-file-input" class="hidden" onchange="handleSelectedFile(event)" />
+
+          <!-- Emoji Picker Popup -->
+          <div id="emoji-picker-popup" class="hidden absolute bottom-16 left-12 bg-white dark:bg-zenx-darkcard border border-slate-200 dark:border-slate-700 shadow-2xl rounded-2xl p-3 w-64 z-30">
+            <p class="text-[11px] font-bold text-slate-400 mb-2">Pilih Emoji Cepat</p>
+            <div class="grid grid-cols-6 gap-1.5 text-lg">
+              <button type="button" onclick="insertEmoji('👍')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">👍</button>
+              <button type="button" onclick="insertEmoji('❤️')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">❤️</button>
+              <button type="button" onclick="insertEmoji('😂')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">😂</button>
+              <button type="button" onclick="insertEmoji('🔥')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">🔥</button>
+              <button type="button" onclick="insertEmoji('👏')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">👏</button>
+              <button type="button" onclick="insertEmoji('🚀')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">🚀</button>
+              <button type="button" onclick="insertEmoji('✅')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">✅</button>
+              <button type="button" onclick="insertEmoji('💼')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">💼</button>
+              <button type="button" onclick="insertEmoji('🙏')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">🙏</button>
+              <button type="button" onclick="insertEmoji('😍')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">😍</button>
+              <button type="button" onclick="insertEmoji('🎉')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">🎉</button>
+              <button type="button" onclick="insertEmoji('💡')" class="hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-1">💡</button>
+            </div>
+          </div>
+
+          <button type="button" onclick="toggleAttachmentMenu()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-zenx-light text-slate-600 dark:text-slate-300 hover:text-zenx-primary flex items-center justify-center shrink-0 transition" title="Lampirkan File">
+            <i class="fa-solid fa-paperclip"></i>
+          </button>
+
+          <button type="button" onclick="toggleEmojiPicker()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-zenx-light text-slate-600 dark:text-slate-300 hover:text-zenx-primary flex items-center justify-center shrink-0 transition" title="Emoji">
+            <i class="fa-regular fa-face-smile"></i>
+          </button>
+
+          <div class="flex-1 bg-slate-100 dark:bg-slate-800/90 rounded-2xl px-3.5 py-2 flex items-center">
+            <input id="message-input" type="text" placeholder="Ketik pesan bisnis... (gunakan @ untuk mention)"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendMessage(); }"
+              class="w-full bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none" />
+          </div>
+
+          <button type="button" onclick="sendVoiceNote()" class="w-10 h-10 rounded-xl bg-zenx-light dark:bg-slate-800 hover:bg-blue-100 text-zenx-primary flex items-center justify-center shrink-0 transition" title="Kirim Voice Note">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+
+          <button type="button" onclick="sendMessage()" class="w-10 h-10 rounded-xl bg-zenx-primary hover:bg-zenx-hover text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/25 transition active:scale-95" title="Kirim Pesan">
+            <i class="fa-solid fa-paper-plane text-sm"></i>
+          </button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       3. ADMIN PANEL ZENX BUSINESS (EXCLUSIVE FOR ADMINISTRATOR zenxdev)
+       ===================================================================== -->
+  <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="w-full h-full sm:h-[92vh] sm:max-w-6xl bg-white dark:bg-zenx-darkcard sm:rounded-3xl shadow-2xl border border-blue-200 dark:border-slate-800 flex flex-col overflow-hidden">
+
+      <!-- Admin Header -->
+      <div class="px-5 py-4 bg-gradient-to-r from-zenx-primary to-blue-700 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center text-lg">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-extrabold text-base sm:text-lg tracking-tight">ADMIN PANEL ZENX BUSINESS</h2>
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase">Administrator</span>
+            </div>
+            <p class="text-xs text-blue-100">Akses Penuh: <strong>@zenxdev</strong> (zenxdev@gmail.com)</p>
+          </div>
+        </div>
+        <button onclick="closeAdminPanel()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="px-5 py-2.5 bg-zenx-light/70 dark:bg-slate-900/70 border-b border-blue-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto shrink-0">
+        <button onclick="switchAdminTab('dashboard')" id="admin-tab-dashboard" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zenx-primary text-white shadow-sm transition whitespace-nowrap">
+          <i class="fa-solid fa-chart-pie mr-1.5"></i> Dashboard Admin
+        </button>
+        <button onclick="switchAdminTab('users')" id="admin-tab-users" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary transition whitespace-nowrap">
+          <i class="fa-solid fa-users-gear mr-1.5"></i> Manajemen Pengguna, Verifikasi & Ban
+        </button>
+        <button onclick="switchAdminTab('logs')" id="admin-tab-logs" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary transition whitespace-nowrap">
+          <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Riwayat Tindakan Admin
+        </button>
+      </div>
+
+      <!-- Admin Body -->
+      <div id="admin-panel-body" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/60 dark:bg-zenx-darkbg/50"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. MODALS (STORY VIEWER, GENERIC MODAL, CALL MODAL)
+       ===================================================================== -->
+  <div id="story-viewer-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col h-[82vh] relative">
+      <div class="p-3 pt-4 z-20 bg-gradient-to-b from-black/70 to-transparent">
+        <div class="w-full h-1 bg-white/25 rounded-full overflow-hidden mb-3">
+          <div id="story-progress-fill" class="h-full bg-zenx-primary story-bar-active"></div>
+        </div>
+        <div class="flex items-center justify-between text-white">
+          <div class="flex items-center gap-2.5">
+            <img id="story-viewer-avatar" src="" class="w-9 h-9 rounded-full object-cover border border-white/40" />
+            <div>
+              <p id="story-viewer-name" class="text-sm font-bold flex items-center gap-1"></p>
+              <p class="text-[11px] text-slate-300">Status Bisnis • Hilang otomatis 24 jam</p>
+            </div>
+          </div>
+          <button onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="story-viewer-stage" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-white relative"></div>
+
+      <div class="p-3 bg-black/70 backdrop-blur border-t border-white/10 flex items-center gap-2">
+        <button onclick="showStoryViewersList()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0">
+          <i class="fa-regular fa-eye"></i> <span id="story-viewer-count">0</span>
+        </button>
+        <input id="story-reply-input" type="text" placeholder="Balas status ini..." class="flex-1 bg-white/10 text-white placeholder-slate-400 text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-zenx-primary" />
+        <button onclick="sendStoryReply()" class="w-9 h-9 rounded-xl bg-zenx-primary text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Reusable Modal -->
+  <div id="generic-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-zenx-darkcard rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="generic-modal-title" class="font-extrabold text-base text-slate-900 dark:text-white">Judul Modal</h3>
+        <button onclick="closeGenericModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="generic-modal-body" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Simulated Call Overlay -->
+  <div id="call-modal" class="hidden fixed inset-0 z-[80] bg-gradient-to-b from-slate-900 via-blue-950 to-slate-950 text-white flex flex-col items-center justify-between p-8">
+    <div class="text-center mt-8">
+      <span id="call-type-badge" class="px-3 py-1 rounded-full bg-zenx-primary/30 border border-zenx-primary text-sky-300 text-xs font-bold uppercase tracking-wider">Panggilan Suara Terenkripsi</span>
+      <img id="call-avatar" src="" class="w-28 h-28 rounded-full object-cover mx-auto mt-6 ring-4 ring-zenx-primary/50 shadow-2xl" />
+      <h3 id="call-name" class="text-2xl font-extrabold mt-4">Nama Kontak</h3>
+      <p id="call-status-text" class="text-sm text-sky-300 mt-1 font-mono">00:01 • Terhubung</p>
+    </div>
+
+    <div class="flex items-center gap-5 mb-8">
+      <button onclick="showToast('Mikrofon dialihkan', 'info')" class="w-14 h-14 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg transition">
+        <i class="fa-solid fa-microphone-slash"></i>
+      </button>
+      <button onclick="showToast('Speaker aktif', 'info')" class="w-14 h-14 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg transition">
+        <i class="fa-solid fa-volume-high"></i>
+      </button>
+      <button onclick="endSimulatedCall()" class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center text-xl shadow-lg shadow-red-600/40 transition">
+        <i class="fa-solid fa-phone-slash"></i>
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- =====================================================================
+       JAVASCRIPT ENGINE
+       ===================================================================== -->
+  <script>
+    // Supabase connection: browser may use ONLY the publishable/anon key.
+    const SUPABASE_URL = 'https://rxehehumqugbzfdhbthi.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Z3I5aQzvzsvG8Xn7-6kPYA_KDaDGLoH';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let supabaseUser = null;
+
+    const defaultData = {
+      users: [], chats: [], statuses: [], communities: [], channels: [], calls: [], adminLogs: [],
+      settings: { wallpaper: 'wp-default', fontSize: 'text-sm', notifications: true }
+    };
+    let appState = structuredClone(defaultData);
+    function saveState() {
+      if (!supabaseUser) return;
+      const snapshot = JSON.parse(JSON.stringify(appState));
+      supabase.from('zenx_app_state').upsert({ user_id: supabaseUser.id, state: snapshot, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+        .then(({ error }) => { if (error) console.error('Supabase save error:', error.message); });
+    }
+    async function loadCloudState(authUser) {
+      supabaseUser = authUser;
+      const { data, error } = await supabase.from('zenx_app_state').select('state').eq('user_id', authUser.id).maybeSingle();
+      if (error) throw error;
+      appState = data?.state ? { ...structuredClone(defaultData), ...data.state } : structuredClone(defaultData);
+      let profile = appState.users.find(u => u.id === authUser.id);
+      if (!profile) {
+        const meta = authUser.user_metadata || {};
+        profile = {
+          id: authUser.id, zenxId: 'ZNX-' + Math.floor(100000 + Math.random() * 900000),
+          username: (meta.username || (authUser.email || 'user').split('@')[0]).toLowerCase(),
+          fullName: 'ZENX BUSINESS', gmail: authUser.email || '', role: 'user',
+          bio: 'Pengguna ZENX BUSINESS.', avatar: `https://placehold.co/150x150/1677FF/FFFFFF?text=${((meta.username || 'ZX').slice(0,2)).toUpperCase()}`,
+          verifiedBadge: 'none', online: true, lastSeen: 'Online', registeredAt: new Date().toISOString().slice(0,16).replace('T',' '),
+          banned: null, blockedUsers: [], twoFactor: false,
+          privacy: { avatar: 'everyone', online: 'everyone', lastSeen: 'everyone', status: 'everyone' }
+        };
+        appState.users.push(profile);
+      }
+      profile.online = true; profile.lastSeen = 'Online';
+      saveState();
+      return profile;
+    }
+
+    // Runtime session variables
+    let currentUser = null;
+    let activeMainTab = 'chats';
+    let currentChatFilter = 'all';
+    let activeChatId = null;
+    let replyToMessageId = null;
+    let editingMessageId = null;
+    let pendingUploadType = 'document';
+    let activeAdminTab = 'dashboard';
+    let activeStoryTimer = null;
+    let currentViewedStoryId = null;
+    let callTimerInterval = null;
+    let banCountdownInterval = null;
+    let pendingOtpSession = null;
+    let otpTimerInterval = null;
+
+    // ---------------------------------------------------------------------
+    // UTILITY FUNCTIONS
+    // ---------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-white dark:bg-zenx-darkcard border-zenx-primary text-slate-800 dark:text-white',
+        success: 'bg-white dark:bg-zenx-darkcard border-emerald-500 text-slate-800 dark:text-white',
+        error: 'bg-white dark:bg-zenx-darkcard border-red-500 text-slate-800 dark:text-white',
+        warning: 'bg-white dark:bg-zenx-darkcard border-amber-500 text-slate-800 dark:text-white'
+      };
+      const icons = {
+        info: '<i class="fa-solid fa-circle-info text-zenx-primary"></i>',
+        success: '<i class="fa-solid fa-circle-check text-emerald-500"></i>',
+        error: '<i class="fa-solid fa-circle-exclamation text-red-500"></i>',
+        warning: '<i class="fa-solid fa-triangle-exclamation text-amber-500"></i>'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-l-4 ${colors[type]} animate-msg text-xs sm:text-sm font-medium`;
+      toast.innerHTML = `${icons[type]}<span class="flex-1">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3400);
+    }
+
+    function getUserById(id) {
+      return appState.users.find(u => u.id === id) || {
+        id: 'unknown',
+        username: 'pengguna',
+        fullName: 'Pengguna ZENX',
+        avatar: 'https://placehold.co/100x100/94A3B8/FFFFFF?text=?',
+        verifiedBadge: 'none',
+        online: false,
+        lastSeen: 'Tidak diketahui'
+      };
+    }
+
+    function renderVerifiedBadge(badgeType, sizeClass = 'text-xs') {
+      if (!badgeType || badgeType === 'none') return '';
+      const styles = {
+        blue: `<span title="Centang Biru — Terverifikasi Resmi" class="inline-flex items-center justify-center text-[#1677FF] ${sizeClass}"><i class="fa-solid fa-circle-check"></i></span>`,
+        green: `<span title="Centang Hijau — Terverifikasi Bisnis" class="inline-flex items-center justify-center text-emerald-500 ${sizeClass}"><i class="fa-solid fa-circle-check"></i></span>`,
+        yellow: `<span title="Centang Kuning — Terverifikasi Gold" class="inline-flex items-center justify-center text-amber-400 ${sizeClass}"><i class="fa-solid fa-circle-check"></i></span>`,
+        red: `<span title="Centang Merah — Terverifikasi Eksekutif" class="inline-flex items-center justify-center text-rose-500 ${sizeClass}"><i class="fa-solid fa-circle-check"></i></span>`,
+        rainbow: `<span title="Centang Rainbow — Terverifikasi ZENX VIP" class="inline-flex items-center justify-center badge-rainbow ${sizeClass}"><i class="fa-solid fa-circle-check"></i></span>`
+      };
+      return styles[badgeType] || '';
+    }
+
+    function formatRemainingTime(ms) {
+      if (ms <= 0) return '00:00:00';
+      const totalSeconds = Math.floor(ms / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      if (days > 0) return `${days}h ${String(hours).padStart(2, '0')}j ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}d`;
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function checkUserBanStatus(user) {
+      if (!user || !user.banned) return null;
+      if (user.banned.permanent) return user.banned;
+      if (Date.now() >= user.banned.until) {
+        user.banned = null;
+        saveState();
+        return null;
+      }
+      return user.banned;
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('zenx_theme', isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
+    }
+
+    function updateThemeIcons(isDark) {
+      const authIcon = document.getElementById('auth-theme-icon');
+      const authText = document.getElementById('auth-theme-text');
+      const headerIcon = document.getElementById('header-theme-icon');
+      if (authIcon) authIcon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+      if (authText) authText.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+      if (headerIcon) headerIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-sm';
+    }
+
+    function openGenericModal(title, bodyHtml) {
+      document.getElementById('generic-modal-title').textContent = title;
+      document.getElementById('generic-modal-body').innerHTML = bodyHtml;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function closeGenericModal() {
+      document.getElementById('generic-modal').classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------------------
+    // AUTHENTICATION & GMAIL OTP SYSTEM
+    // ---------------------------------------------------------------------
+    function switchAuthTab(tab) {
+      document.getElementById('ban-alert-box').classList.add('hidden');
+      document.getElementById('otp-step').classList.add('hidden');
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-zenx-darkcard text-zenx-primary shadow-sm transition';
+        tabReg.className = 'py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-zenx-darkcard text-zenx-primary shadow-sm transition';
+        tabLogin.className = 'py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
+      }
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    function triggerGmailOtp(sessionPayload) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pendingOtpSession = {
+        ...sessionPayload,
+        code,
+        expiresAt: Date.now() + 5 * 60 * 1000,
+        used: false
+      };
+
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('auth-tabs').classList.add('hidden');
+      document.getElementById('otp-step').classList.remove('hidden');
+      document.getElementById('otp-target-email').textContent = `Kode dikirim ke ${sessionPayload.email}`;
+      document.getElementById('otp-input').value = '';
+
+      document.getElementById('gmail-sim-to').textContent = `Kepada: ${sessionPayload.email}`;
+      document.getElementById('gmail-sim-code').textContent = code;
+      document.getElementById('gmail-sim-banner').classList.remove('hidden');
+
+      startOtpCountdown();
+    }
+
+    function startOtpCountdown() {
+      if (otpTimerInterval) clearInterval(otpTimerInterval);
+      otpTimerInterval = setInterval(() => {
+        if (!pendingOtpSession) return clearInterval(otpTimerInterval);
+        const remaining = pendingOtpSession.expiresAt - Date.now();
+        if (remaining <= 0) {
+          document.getElementById('otp-countdown').textContent = 'KEDALUWARSA';
+          clearInterval(otpTimerInterval);
+        } else {
+          const mins = Math.floor(remaining / 60000);
+          const secs = Math.floor((remaining % 60000) / 1000);
+          document.getElementById('otp-countdown').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+      }, 500);
+    }
+
+    function autoFillOtp() {
+      if (pendingOtpSession) {
+        document.getElementById('otp-input').value = pendingOtpSession.code;
+        showToast('Kode OTP berhasil ditempel!', 'info');
+      }
+    }
+
+    function closeGmailBanner() {
+      document.getElementById('gmail-sim-banner').classList.add('hidden');
+    }
+
+    function cancelOtpStep() {
+      pendingOtpSession = null;
+      closeGmailBanner();
+      document.getElementById('otp-step').classList.add('hidden');
+      document.getElementById('auth-tabs').classList.remove('hidden');
+      switchAuthTab('login');
+    }
+
+    function resendOtp() {
+      if (!pendingOtpSession) return;
+      triggerGmailOtp(pendingOtpSession);
+      showToast('Kode OTP baru telah dikirim ke Gmail Anda.', 'success');
+    }
+
+    async function handleRegisterStep1(e) {
+      e.preventDefault();
+      const gmail = document.getElementById('reg-gmail').value.trim().toLowerCase();
+      const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      if (!gmail.endsWith('@gmail.com')) return showToast('Gunakan alamat @gmail.com yang valid.', 'error');
+      if (!/^[a-z0-9_]{3,24}$/.test(username)) return showToast('Username harus 3–24 karakter (huruf, angka, garis bawah).', 'error');
+      if (password.length < 6) return showToast('Password minimal 6 karakter.', 'warning');
+      const { data, error } = await supabase.auth.signUp({ email: gmail, password, options: { data: { username }, emailRedirectTo: location.origin } });
+      if (error) return showToast(error.message, 'error');
+      if (!data.session) return showToast('Pendaftaran dibuat. Periksa Gmail untuk konfirmasi, lalu masuk.', 'success');
+      const user = await loadCloudState(data.user);
+      completeLogin(user);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      if (identifier.includes('@')) {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: identifier, password });
+        if (error) return showToast(error.message, 'error');
+        const user = await loadCloudState(data.user);
+        completeLogin(user);
+      } else {
+        return showToast('Masuk menggunakan alamat Gmail yang terdaftar.', 'warning');
+      }
+    }
+
+    function verifyOtpSubmission() {
+      if (!pendingOtpSession) return;
+      const entered = document.getElementById('otp-input').value.trim();
+
+      if (pendingOtpSession.used) return showToast('Kode OTP ini sudah digunakan.', 'error');
+      if (Date.now() > pendingOtpSession.expiresAt) return showToast('Kode OTP sudah kedaluwarsa (melebihi 5 menit).', 'error');
+      if (entered !== pendingOtpSession.code) return showToast('Kode OTP 6 digit tidak sesuai!', 'error');
+
+      pendingOtpSession.used = true;
+      closeGmailBanner();
+
+      if (pendingOtpSession.mode === 'register') {
+        const newUser = {
+          id: 'u_' + Date.now(),
+          zenxId: 'ZNX-' + Math.floor(100000 + Math.random() * 900000),
+          username: pendingOtpSession.username,
+          fullName: 'ZENX BUSINESS',
+          gmail: pendingOtpSession.email,
+          passwordHash: pendingOtpSession.passwordHash,
+          role: 'user',
+          bio: 'Pengguna baru ZENX BUSINESS.',
+          avatar: `https://placehold.co/150x150/1677FF/FFFFFF?text=${pendingOtpSession.username.slice(0, 2).toUpperCase()}`,
+          verifiedBadge: 'none',
+          online: true,
+          lastSeen: 'Online',
+          registeredAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          banned: null,
+          blockedUsers: [],
+          twoFactor: false,
+          privacy: { avatar: 'everyone', online: 'everyone', lastSeen: 'everyone', status: 'everyone' }
+        };
+        appState.users.push(newUser);
+
+
+
+        saveState();
+        showToast('Registrasi berhasil! Selamat datang di ZENX BUSINESS.', 'success');
+        completeLogin(newUser);
+      } else if (pendingOtpSession.mode === 'login') {
+        const user = getUserById(pendingOtpSession.userId);
+        completeLogin(user);
+      }
+
+      pendingOtpSession = null;
+      document.getElementById('otp-step').classList.add('hidden');
+      document.getElementById('auth-tabs').classList.remove('hidden');
+    }
+
+    function displayBanAlert(banInfo) {
+      const box = document.getElementById('ban-alert-box');
+      const reasonEl = document.getElementById('ban-alert-reason');
+      const timerEl = document.getElementById('ban-alert-timer');
+      box.classList.remove('hidden');
+      reasonEl.textContent = `Alasan Ban: ${banInfo.reason}`;
+
+      if (banCountdownInterval) clearInterval(banCountdownInterval);
+      if (banInfo.permanent) {
+        timerEl.textContent = 'PERMANEN (Hanya bisa dibuka Admin)';
+      } else {
+        const updateTimer = () => {
+          const left = banInfo.until - Date.now();
+          if (left <= 0) {
+            box.classList.add('hidden');
+            clearInterval(banCountdownInterval);
+            showToast('Masa ban telah berakhir. Akun aktif kembali!', 'success');
+          } else {
+            timerEl.textContent = formatRemainingTime(left);
+          }
+        };
+        updateTimer();
+        banCountdownInterval = setInterval(updateTimer, 1000);
+      }
+      showToast('Akses ditolak: Akun Anda sedang diblokir.', 'error');
+    }
+
+    function completeLogin(user) {
+      currentUser = user;
+      user.online = true;
+      user.lastSeen = 'Online';
+      saveState();
+
+      document.getElementById('ban-alert-box').classList.add('hidden');
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+
+      document.getElementById('nav-user-avatar').src = user.avatar;
+      document.getElementById('mobile-user-avatar').src = user.avatar;
+
+      const adminBtn = document.getElementById('nav-admin');
+      if (user.role === 'admin' && user.username === 'zenxdev') {
+        adminBtn.classList.remove('hidden');
+        adminBtn.classList.add('flex');
+      } else {
+        adminBtn.classList.add('hidden');
+        adminBtn.classList.remove('flex');
+      }
+
+      applyWallpaper();
+      switchMainTab('chats');
+      showToast(`Selamat datang, @${user.username}!`, 'success');
+    }
+
+    async function logoutUser() {
+      if (currentUser) {
+        currentUser.online = false;
+        currentUser.lastSeen = 'Baru saja';
+        saveState();
+      }
+      await supabase.auth.signOut();
+      supabaseUser = null;
+      currentUser = null;
+      activeChatId = null;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      switchAuthTab('login');
+      showToast('Anda telah keluar dari ZENX BUSINESS.', 'info');
+    }
+
+    // ---------------------------------------------------------------------
+    // MAIN NAVIGATION & SIDEBAR RENDERING
+    // ---------------------------------------------------------------------
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn relative flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = 'nav-btn relative flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-zenx-primary bg-zenx-light dark:bg-blue-950/60 transition';
+      }
+
+      const filterPills = document.getElementById('chat-filter-pills');
+      const titleEl = document.getElementById('sidebar-title');
+      document.getElementById('global-search-input').value = '';
+
+      if (tab === 'chats') {
+        titleEl.innerHTML = 'ZENX <span class="text-zenx-primary">BUSINESS</span>';
+        filterPills.classList.remove('hidden');
+        renderChatList();
+      } else if (tab === 'status') {
+        titleEl.textContent = 'Status Bisnis';
+        filterPills.classList.add('hidden');
+        renderStatusList();
+      } else if (tab === 'communities') {
+        titleEl.textContent = 'Komunitas';
+        filterPills.classList.add('hidden');
+        renderCommunitiesList();
+      } else if (tab === 'channels') {
+        titleEl.textContent = 'Channel Resmi';
+        filterPills.classList.add('hidden');
+        renderChannelsList();
+      } else if (tab === 'calls') {
+        titleEl.textContent = 'Riwayat Panggilan';
+        filterPills.classList.add('hidden');
+        renderCallsList();
+      } else if (tab === 'settings') {
+        titleEl.textContent = 'Pengaturan';
+        filterPills.classList.add('hidden');
+        renderSettingsList();
+      }
+    }
+
+    function handleSidebarSearch(query) {
+      if (activeMainTab === 'chats') renderChatList(query);
+      else if (activeMainTab === 'channels') renderChannelsList(query);
+      else if (activeMainTab === 'communities') renderCommunitiesList(query);
+    }
+
+    function setChatFilter(filter) {
+      currentChatFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.className = 'filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-zenx-light transition';
+      });
+      const activePill = document.getElementById(`filter-${filter}`);
+      if (activePill) {
+        activePill.className = 'filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-zenx-primary text-white transition';
+      }
+      renderChatList(document.getElementById('global-search-input').value);
+    }
+
+    function getChatDisplayMeta(chat) {
+      if (chat.type === 'group') {
+        return {
+          name: chat.name,
+          avatar: chat.avatar,
+          badge: '',
+          online: false,
+          subtitle: `${chat.participants.length} anggota`
+        };
+      }
+      const peerId = chat.participants.find(id => id !== currentUser.id) || chat.participants[0];
+      const peer = getUserById(peerId);
+      return {
+        name: peer.fullName,
+        username: peer.username,
+        avatar: peer.avatar,
+        badge: renderVerifiedBadge(peer.verifiedBadge),
+        online: peer.online,
+        subtitle: peer.online ? 'Online' : `Terakhir dilihat ${peer.lastSeen}`,
+        peer
+      };
+    }
+
+    function renderChatList(searchQuery = '') {
+      const container = document.getElementById('sidebar-content');
+      const q = searchQuery.trim().toLowerCase();
+
+      const userChats = appState.chats.filter(c => c.participants.includes(currentUser.id));
+      const archivedCount = userChats.filter(c => c.archived).length;
+      document.getElementById('archived-count').textContent = archivedCount;
+
+      const totalUnread = userChats.filter(c => !c.archived).reduce((sum, c) => sum + (c.unreadCount || 0), 0);
+      const badgeEl = document.getElementById('unread-total-badge');
+      badgeEl.textContent = totalUnread;
+      badgeEl.classList.toggle('hidden', totalUnread === 0);
+
+      let filtered = userChats.filter(chat => {
+        if (currentChatFilter === 'archived') return chat.archived;
+        if (chat.archived) return false;
+        if (currentChatFilter === 'unread') return chat.unreadCount > 0;
+        if (currentChatFilter === 'groups') return chat.type === 'group';
+        return true;
+      });
+
+      filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      if (q) {
+        filtered = filtered.filter(chat => {
+          const meta = getChatDisplayMeta(chat);
+          const matchName = meta.name.toLowerCase().includes(q) || (meta.username && meta.username.includes(q));
+          const matchMsg = chat.messages.some(m => m.text && m.text.toLowerCase().includes(q));
+          return matchName || matchMsg;
+        });
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-slate-400">
+            <i class="fa-regular fa-comments text-3xl mb-2 text-zenx-primary/40"></i>
+            <p class="text-xs font-medium">Tidak ada percakapan ditemukan.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(chat => {
+        const meta = getChatDisplayMeta(chat);
+        const lastMsg = chat.messages[chat.messages.length - 1];
+        const isSelected = chat.id === activeChatId;
+        const previewText = lastMsg
+          ? (lastMsg.type === 'image' ? '📷 Foto' : lastMsg.type === 'video' ? '🎥 Video' : lastMsg.type === 'document' ? `📄 ${lastMsg.fileName}` : lastMsg.type === 'voice' ? '🎤 Voice Note (0:08)' : lastMsg.text)
+          : 'Belum ada pesan';
+
+        return `
+          <div onclick="openChat('${chat.id}')" class="px-4 py-3 flex items-center gap-3 cursor-pointer transition ${isSelected ? 'bg-zenx-light/90 dark:bg-blue-950/50' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}">
+            <div class="relative shrink-0">
+              <img src="${meta.avatar}" alt="${meta.name}" class="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-slate-700" />
+              ${meta.online ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-zenx-darkcard"></span>' : ''}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${meta.name}</h4>
+                  ${meta.badge}
+                </div>
+                <span class="text-[11px] ${chat.unreadCount > 0 ? 'text-zenx-primary font-bold' : 'text-slate-400'} shrink-0">${lastMsg ? lastMsg.time : ''}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${previewText}</p>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${chat.pinned ? '<i class="fa-solid fa-thumbtack text-[10px] text-slate-400"></i>' : ''}
+                  ${chat.unreadCount > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-zenx-primary text-white text-[10px] font-bold flex items-center justify-center">${chat.unreadCount}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------------------
+    // ACTIVE CHAT & MESSAGING
+    // ---------------------------------------------------------------------
+    function openChat(chatId) {
+      activeChatId = chatId;
+      const chat = appState.chats.find(c => c.id === chatId);
+      if (!chat) return;
+
+      chat.unreadCount = 0;
+      saveState();
+      renderChatList();
+
+      const sidebar = document.getElementById('sidebar-panel');
+      const workspace = document.getElementById('chat-workspace');
+      if (window.innerWidth < 768) {
+        sidebar.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        workspace.classList.add('flex');
+      }
+
+      document.getElementById('empty-chat-state').classList.add('hidden');
+      document.getElementById('active-chat-view').classList.remove('hidden');
+
+      const meta = getChatDisplayMeta(chat);
+      document.getElementById('chat-header-avatar').src = meta.avatar;
+      document.getElementById('chat-header-name').textContent = meta.name;
+      document.getElementById('chat-header-badge').innerHTML = meta.badge;
+      document.getElementById('chat-header-status').textContent = meta.subtitle;
+      document.getElementById('chat-header-online-dot').classList.toggle('hidden', !meta.online);
+
+      const peerId = chat.type === 'private' ? chat.participants.find(id => id !== currentUser.id) : null;
+      const peer = peerId ? getUserById(peerId) : null;
+      const officialReadOnly = chat.type === 'private' && peer && peer.role === 'admin' && currentUser.role !== 'admin';
+      const groupRestricted = chat.type === 'group' && chat.onlyAdminsCanSend && !chat.admins.includes(currentUser.id);
+      const isRestricted = officialReadOnly || groupRestricted;
+      const restrictionBanner = document.getElementById('admin-only-banner');
+      restrictionBanner.innerHTML = officialReadOnly
+        ? '<i class="fa-solid fa-lock text-zenx-primary mr-1.5"></i> Anda tidak bisa mengirim pesan. Hanya pihak <strong>ZENX BUSINESS</strong> yang bisa mengirim pesan.'
+        : '<i class="fa-solid fa-lock text-zenx-primary mr-1.5"></i> Hanya <strong>Admin Grup</strong> yang dapat mengirim pesan di grup ini.';
+      restrictionBanner.classList.toggle('hidden', !isRestricted);
+      document.getElementById('chat-input-footer').classList.toggle('hidden', isRestricted);
+
+      updatePinnedBanner(chat);
+      clearReplyOrEdit();
+      renderMessages(chat);
+    }
+
+    function closeMobileChat() {
+      activeChatId = null;
+      document.getElementById('sidebar-panel').classList.remove('hidden');
+      document.getElementById('chat-workspace').classList.add('hidden');
+    }
+
+    function updatePinnedBanner(chat) {
+      const banner = document.getElementById('pinned-message-banner');
+      if (!chat.pinnedMessageId) { banner.classList.add('hidden'); return; }
+      const msg = chat.messages.find(m => m.id === chat.pinnedMessageId);
+      if (!msg) { banner.classList.add('hidden'); return; }
+      banner.classList.remove('hidden');
+      document.getElementById('pinned-message-text').textContent = msg.text || msg.fileName || 'Pesan disematkan';
+    }
+
+    function renderMessages(chat, filterText = '') {
+      const container = document.getElementById('messages-container');
+      const q = filterText.trim().toLowerCase();
+      const msgs = q ? chat.messages.filter(m => (m.text && m.text.toLowerCase().includes(q)) || (m.fileName && m.fileName.toLowerCase().includes(q))) : chat.messages;
+
+      container.innerHTML = msgs.map(msg => {
+        const isMe = msg.senderId === currentUser.id;
+        const sender = getUserById(msg.senderId);
+        const repliedMsg = msg.replyTo ? chat.messages.find(m => m.id === msg.replyTo) : null;
+        let formattedText = (msg.text || '').replace(/(@[a-zA-Z0-9_]+)/g, '<span class="font-bold underline decoration-dotted">$1</span>');
+
+        let attachmentHtml = '';
+        if (msg.type === 'image') {
+          attachmentHtml = `<img src="${msg.mediaUrl}" alt="Foto" class="rounded-xl max-h-60 w-auto object-cover mb-1.5 border border-black/10" />`;
+        } else if (msg.type === 'video') {
+          attachmentHtml = `
+            <div class="rounded-xl bg-slate-900 text-white p-3.5 mb-1.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-zenx-primary flex items-center justify-center"><i class="fa-solid fa-play text-xs"></i></div>
+              <div class="text-xs"><p class="font-bold">${msg.fileName || 'Video_Presentasi.mp4'}</p><p class="text-slate-400">Video HD • ${msg.fileSize || '8.4 MB'}</p></div>
+            </div>`;
+        } else if (msg.type === 'document') {
+          attachmentHtml = `
+            <div class="rounded-xl ${isMe ? 'bg-white/15' : 'bg-zenx-light dark:bg-slate-800'} p-3 mb-1.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg ${isMe ? 'bg-white text-zenx-primary' : 'bg-zenx-primary text-white'} flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold truncate">${msg.fileName}</p>
+                <p class="text-[10px] opacity-80">${msg.fileSize || '2.4 MB'} • Dokumen Bisnis</p>
+              </div>
+            </div>`;
+        } else if (msg.type === 'voice') {
+          attachmentHtml = `
+            <div class="flex items-center gap-2.5 py-1 px-1 min-w-[180px]">
+              <button onclick="showToast('Memutar Voice Note...', 'info')" class="w-8 h-8 rounded-full ${isMe ? 'bg-white text-zenx-primary' : 'bg-zenx-primary text-white'} flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-play text-xs"></i>
+              </button>
+              <div class="flex-1 flex items-center gap-0.5 h-5">
+                ${Array.from({ length: 16 }, (_, i) => `<span class="flex-1 rounded-full ${isMe ? 'bg-white/70' : 'bg-zenx-primary/60'}" style="height:${25 + ((i * 19) % 75)}%"></span>`).join('')}
+              </div>
+              <span class="text-[10px] font-mono opacity-80">0:08</span>
+            </div>`;
+        }
+
+        const reactionEntries = Object.entries(msg.reactions || {}).filter(([_, users]) => users.length > 0);
+        const reactionsHtml = reactionEntries.length > 0
+          ? `<div class="flex flex-wrap gap-1 mt-1">${reactionEntries.map(([emoji, users]) =>
+              `<button onclick="toggleMessageReaction('${msg.id}', '${emoji}')" class="px-1.5 py-0.5 rounded-full text-[11px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-slate-700 dark:text-slate-200">${emoji} ${users.length}</button>`
+            ).join('')}</div>`
+          : '';
+
+        let checkHtml = '';
+        if (isMe) {
+          if (msg.status === 'sent') checkHtml = '<i class="fa-solid fa-check text-[10px] opacity-75"></i>';
+          else if (msg.status === 'delivered') checkHtml = '<i class="fa-solid fa-check-double text-[10px] opacity-75"></i>';
+          else checkHtml = '<i class="fa-solid fa-check-double text-[10px] text-sky-200"></i>';
+        }
+
+        return `
+          <div id="msg-${msg.id}" class="group flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-msg">
+            <div class="max-w-[85%] sm:max-w-[70%] relative">
+              <div class="hidden group-hover:flex items-center gap-1 absolute -top-7 ${isMe ? 'right-0' : 'left-0'} bg-white dark:bg-zenx-darkcard border border-slate-200 dark:border-slate-700 shadow-lg rounded-xl px-1.5 py-1 z-10 text-xs">
+                <button onclick="toggleMessageReaction('${msg.id}', '👍')" class="hover:scale-125 transition px-1" title="Suka">👍</button>
+                <button onclick="toggleMessageReaction('${msg.id}', '❤️')" class="hover:scale-125 transition px-1" title="Suka">❤️</button>
+                <button onclick="startReplyMessage('${msg.id}')" class="p-1 text-slate-500 hover:text-zenx-primary" title="Balas"><i class="fa-solid fa-reply"></i></button>
+                <button onclick="openForwardModal('${msg.id}')" class="p-1 text-slate-500 hover:text-zenx-primary" title="Teruskan"><i class="fa-solid fa-share"></i></button>
+                <button onclick="pinMessage('${msg.id}')" class="p-1 text-slate-500 hover:text-zenx-primary" title="Sematkan"><i class="fa-solid fa-thumbtack"></i></button>
+                ${isMe ? `<button onclick="startEditMessage('${msg.id}')" class="p-1 text-slate-500 hover:text-zenx-primary" title="Edit"><i class="fa-solid fa-pen"></i></button>` : ''}
+                ${isMe ? `<button onclick="deleteMessage('${msg.id}')" class="p-1 text-slate-500 hover:text-red-500" title="Hapus"><i class="fa-solid fa-trash"></i></button>` : ''}
+              </div>
+
+              <div class="px-3.5 py-2.5 rounded-2xl shadow-sm ${appState.settings.fontSize} ${
+                isMe
+                  ? 'bg-zenx-primary text-white rounded-br-sm'
+                  : 'bg-white dark:bg-zenx-darkcard text-slate-800 dark:text-slate-100 border border-slate-100 dark:border-slate-800 rounded-bl-sm'
+              }">
+                ${(!isMe && chat.type === 'group') ? `<p class="text-[11px] font-bold text-zenx-primary mb-1 flex items-center gap-1">@${sender.username} ${renderVerifiedBadge(sender.verifiedBadge, 'text-[10px]')}</p>` : ''}
+                ${msg.forwarded ? `<p class="text-[10px] italic opacity-75 mb-1"><i class="fa-solid fa-share mr-1"></i>Diteruskan</p>` : ''}
+                ${repliedMsg ? `
+                  <div class="mb-1.5 px-2.5 py-1.5 rounded-lg text-xs border-l-2 ${isMe ? 'bg-white/15 border-white' : 'bg-zenx-light dark:bg-slate-800 border-zenx-primary'}">
+                    <p class="font-bold text-[10px]">Membalas @${getUserById(repliedMsg.senderId).username}</p>
+                    <p class="truncate opacity-85">${repliedMsg.text || repliedMsg.fileName || 'Lampiran'}</p>
+                  </div>` : ''}
+                ${attachmentHtml}
+                ${formattedText ? `<p class="leading-relaxed break-words">${formattedText}</p>` : ''}
+                <div class="flex items-center justify-end gap-1.5 mt-1 text-[10px] ${isMe ? 'text-blue-100' : 'text-slate-400'}">
+                  ${msg.edited ? '<span>diedit</span>' : ''}
+                  <span>${msg.time}</span>
+                  ${checkHtml}
+                </div>
+              </div>
+              ${reactionsHtml}
+            </div>
+          </div>`;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage(customPayload = null) {
+      if (!activeChatId) return;
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+
+      // Check active ban before sending
+      const activeBan = checkUserBanStatus(currentUser);
+      if (activeBan) {
+        logoutUser();
+        displayBanAlert(activeBan);
+        return;
+      }
+
+      if (chat.type === 'private') {
+        const peerId = chat.participants.find(id => id !== currentUser.id);
+        const peer = getUserById(peerId);
+        if (peer && peer.role === 'admin' && currentUser.role !== 'admin') {
+          return showToast('Anda tidak bisa mengirim pesan. Hanya pihak ZENX BUSINESS yang bisa mengirim pesan.', 'warning');
+        }
+        if (currentUser.blockedUsers && currentUser.blockedUsers.includes(peerId)) {
+          return showToast('Anda telah memblokir pengguna ini. Buka blokir di info kontak.', 'warning');
+        }
+      }
+
+      const input = document.getElementById('message-input');
+      const text = customPayload ? customPayload.text : input.value.trim();
+      if (!text && !customPayload) return;
+
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      if (editingMessageId && !customPayload) {
+        const target = chat.messages.find(m => m.id === editingMessageId);
+        if (target) {
+          target.text = text;
+          target.edited = true;
+          showToast('Pesan berhasil diperbarui.', 'success');
+        }
+        clearReplyOrEdit();
+        input.value = '';
+        saveState();
+        renderMessages(chat);
+        renderChatList();
+        return;
+      }
+
+      const newMsg = {
+        id: 'm_' + Date.now(),
+        senderId: currentUser.id,
+        type: customPayload ? customPayload.type : 'text',
+        text: text,
+        mediaUrl: customPayload ? customPayload.mediaUrl : null,
+        fileName: customPayload ? customPayload.fileName : null,
+        fileSize: customPayload ? customPayload.fileSize : null,
+        time: nowStr,
+        status: 'sent',
+        reactions: {},
+        replyTo: replyToMessageId,
+        edited: false
+      };
+
+      chat.messages.push(newMsg);
+      if (!customPayload) input.value = '';
+      clearReplyOrEdit();
+      saveState();
+      renderMessages(chat);
+      renderChatList();
+
+      setTimeout(() => {
+        newMsg.status = 'delivered';
+        saveState();
+        if (activeChatId === chat.id) renderMessages(chat);
+      }, 600);
+
+      setTimeout(() => {
+        newMsg.status = 'read';
+        saveState();
+        if (activeChatId === chat.id) renderMessages(chat);
+      }, 1300);
+
+      const privatePeerId = chat.type === 'private' ? chat.participants.find(id => id !== currentUser.id) : null;
+      const privatePeer = privatePeerId ? getUserById(privatePeerId) : null;
+      if (!(privatePeer && privatePeer.role === 'admin')) simulatePeerReply(chat, newMsg);
+    }
+
+    function simulatePeerReply(chat, incomingMsg) {
+      const peerId = chat.participants.find(id => id !== currentUser.id);
+      if (!peerId) return;
+      const peer = getUserById(peerId);
+
+      const typingEl = document.getElementById('typing-indicator');
+      const typingLabel = document.getElementById('typing-user-label');
+      if (activeChatId === chat.id) {
+        typingLabel.textContent = `${peer.fullName} sedang mengetik...`;
+        typingEl.classList.remove('hidden');
+      }
+
+      setTimeout(() => {
+        typingEl.classList.add('hidden');
+        const replies = [
+          `Siap, pesan Anda sudah kami terima dengan baik di ZENX BUSINESS.`,
+          `Baik @${currentUser.username}, akan segera saya koordinasikan dengan tim terkait.`,
+          `Terima kasih informasinya! Sangat jelas dan membantu progres hari ini.`,
+          `Noted! Mari kita bahas detailnya pada rapat sinkronisasi berikutnya.`
+        ];
+        const replyText = incomingMsg.type === 'document'
+          ? `Dokumen "${incomingMsg.fileName}" sudah saya terima dan sedang ditinjau.`
+          : replies[Math.floor(Math.random() * replies.length)];
+
+        chat.messages.push({
+          id: 'm_rep_' + Date.now(),
+          senderId: peer.id,
+          type: 'text',
+          text: replyText,
+          time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          status: 'read',
+          reactions: {},
+          replyTo: null,
+          edited: false
+        });
+
+        if (activeChatId !== chat.id) {
+          chat.unreadCount = (chat.unreadCount || 0) + 1;
+        }
+        saveState();
+        renderChatList();
+        if (activeChatId === chat.id) renderMessages(chat);
+      }, 2000);
+    }
+
+    function toggleAttachmentMenu() {
+      document.getElementById('attachment-menu').classList.toggle('hidden');
+      document.getElementById('emoji-picker-popup').classList.add('hidden');
+    }
+
+    function toggleEmojiPicker() {
+      document.getElementById('emoji-picker-popup').classList.toggle('hidden');
+      document.getElementById('attachment-menu').classList.add('hidden');
+    }
+
+    function insertEmoji(emoji) {
+      const input = document.getElementById('message-input');
+      input.value += emoji;
+      input.focus();
+      document.getElementById('emoji-picker-popup').classList.add('hidden');
+    }
+
+    function triggerFileUpload(type) {
+      pendingUploadType = type;
+      document.getElementById('attachment-menu').classList.add('hidden');
+      const fileInput = document.getElementById('hidden-file-input');
+      if (type === 'image') fileInput.accept = 'image/*';
+      else if (type === 'video') fileInput.accept = 'video/*';
+      else fileInput.accept = '*/*';
+      fileInput.click();
+    }
+
+    function handleSelectedFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const maxBytes = 20 * 1024 * 1024; // 20 MB
+      if (file.size > maxBytes) {
+        event.target.value = '';
+        return showToast('Gagal: Ukuran file melebihi batas maksimal 20 MB!', 'error');
+      }
+
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+      if (pendingUploadType === 'image') {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          sendMessage({ type: 'image', mediaUrl: e.target.result, fileName: file.name, text: '' });
+        };
+        reader.readAsDataURL(file);
+      } else if (pendingUploadType === 'video') {
+        sendMessage({ type: 'video', fileName: file.name, fileSize: sizeMb, text: '' });
+      } else {
+        sendMessage({ type: 'document', fileName: file.name, fileSize: sizeMb, text: '' });
+      }
+      event.target.value = '';
+    }
+
+    function sendVoiceNote() {
+      sendMessage({ type: 'voice', text: '' });
+      showToast('Voice note terkirim.', 'success');
+    }
+
+    function startReplyMessage(msgId) {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      const msg = chat.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      replyToMessageId = msgId;
+      editingMessageId = null;
+      document.getElementById('reply-edit-bar').classList.remove('hidden');
+      document.getElementById('reply-edit-title').textContent = `Membalas @${getUserById(msg.senderId).username}`;
+      document.getElementById('reply-edit-preview').textContent = msg.text || msg.fileName || 'Lampiran media';
+      document.getElementById('message-input').focus();
+    }
+
+    function startEditMessage(msgId) {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      const msg = chat.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      editingMessageId = msgId;
+      replyToMessageId = null;
+      document.getElementById('reply-edit-bar').classList.remove('hidden');
+      document.getElementById('reply-edit-title').textContent = 'Mengedit pesan';
+      document.getElementById('reply-edit-preview').textContent = msg.text;
+      const input = document.getElementById('message-input');
+      input.value = msg.text;
+      input.focus();
+    }
+
+    function clearReplyOrEdit() {
+      replyToMessageId = null;
+      editingMessageId = null;
+      document.getElementById('reply-edit-bar').classList.add('hidden');
+    }
+
+    function deleteMessage(msgId) {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      chat.messages = chat.messages.filter(m => m.id !== msgId);
+      if (chat.pinnedMessageId === msgId) chat.pinnedMessageId = null;
+      saveState();
+      updatePinnedBanner(chat);
+      renderMessages(chat);
+      renderChatList();
+      showToast('Pesan dihapus.', 'info');
+    }
+
+    function pinMessage(msgId) {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      chat.pinnedMessageId = msgId;
+      saveState();
+      updatePinnedBanner(chat);
+      showToast('Pesan disematkan di atas obrolan.', 'success');
+    }
+
+    function unpinCurrentMessage() {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      chat.pinnedMessageId = null;
+      saveState();
+      updatePinnedBanner(chat);
+    }
+
+    function scrollToPinnedMessage() {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      if (!chat || !chat.pinnedMessageId) return;
+      const el = document.getElementById(`msg-${chat.pinnedMessageId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function toggleMessageReaction(msgId, emoji) {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      const msg = chat.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      if (!msg.reactions) msg.reactions = {};
+      if (!msg.reactions[emoji]) msg.reactions[emoji] = [];
+      const idx = msg.reactions[emoji].indexOf(currentUser.id);
+      if (idx > -1) msg.reactions[emoji].splice(idx, 1);
+      else msg.reactions[emoji].push(currentUser.id);
+      saveState();
+      renderMessages(chat);
+    }
+
+    function openForwardModal(msgId) {
+      const targets = appState.chats.filter(c => c.participants.includes(currentUser.id));
+      openGenericModal('Teruskan Pesan ke...', `
+        <p class="text-xs text-slate-500 mb-3">Pilih percakapan tujuan:</p>
+        <div class="space-y-2">
+          ${targets.map(t => {
+            const meta = getChatDisplayMeta(t);
+            return `
+              <button onclick="executeForward('${t.id}', '${msgId}')" class="w-full flex items-center justify-between p-3 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-zenx-light dark:hover:bg-slate-800 transition">
+                <div class="flex items-center gap-3">
+                  <img src="${meta.avatar}" class="w-9 h-9 rounded-full object-cover" />
+                  <span class="font-bold text-xs">${meta.name}</span>
+                </div>
+                <span class="px-3 py-1 rounded-lg bg-zenx-primary text-white text-xs font-semibold">Kirim</span>
+              </button>`;
+          }).join('')}
+        </div>
+      `);
+    }
+
+    function executeForward(targetChatId, msgId) {
+      const sourceChat = appState.chats.find(c => c.id === activeChatId);
+      const msg = sourceChat.messages.find(m => m.id === msgId);
+      const targetChat = appState.chats.find(c => c.id === targetChatId);
+      if (!msg || !targetChat) return;
+
+      targetChat.messages.push({
+        id: 'm_fwd_' + Date.now(),
+        senderId: currentUser.id,
+        type: msg.type,
+        text: msg.text,
+        mediaUrl: msg.mediaUrl,
+        fileName: msg.fileName,
+        fileSize: msg.fileSize,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        status: 'sent',
+        reactions: {},
+        replyTo: null,
+        forwarded: true
+      });
+      saveState();
+      closeGenericModal();
+      renderChatList();
+      showToast('Pesan berhasil diteruskan.', 'success');
+    }
+
+    function toggleInChatSearch() {
+      const bar = document.getElementById('in-chat-search-bar');
+      bar.classList.toggle('hidden');
+      const input = document.getElementById('in-chat-search-input');
+      if (!bar.classList.contains('hidden')) input.focus();
+      else {
+        input.value = '';
+        const chat = appState.chats.find(c => c.id === activeChatId);
+        if (chat) renderMessages(chat);
+      }
+    }
+
+    function filterCurrentChatMessages(val) {
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      if (chat) renderMessages(chat, val);
+    }
+
+    // ---------------------------------------------------------------------
+    // NEW CHAT, GROUP MANAGEMENT, CHAT INFO & PROFILE MODAL
+    // ---------------------------------------------------------------------
+    function openNewChatModal(defaultGroup = false) {
+      const otherUsers = appState.users.filter(u => u.id !== currentUser.id && !u.banned);
+      openGenericModal('Mulai Percakapan atau Grup Baru', `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-zenx-light/70 dark:bg-slate-800 border border-zenx-soft dark:border-slate-700 space-y-2.5">
+            <h4 class="text-xs font-extrabold text-zenx-primary uppercase">Buat Grup Bisnis Baru</h4>
+            <input id="new-group-name" type="text" placeholder="Nama Grup (misal: Tim Marketing Q1)" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+            <input id="new-group-desc" type="text" placeholder="Deskripsi singkat grup..." class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+            <div class="max-h-28 overflow-y-auto space-y-1 pt-1">
+              ${otherUsers.map(u => `
+                <label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/70 dark:hover:bg-slate-700/50 text-xs cursor-pointer">
+                  <span class="flex items-center gap-2 font-medium">@${u.username} ${renderVerifiedBadge(u.verifiedBadge)}</span>
+                  <input type="checkbox" value="${u.id}" class="grp-member-cb accent-zenx-primary" checked />
+                </label>
+              `).join('')}
+            </div>
+            <button onclick="createNewGroupChat()" class="w-full py-2.5 rounded-xl bg-zenx-primary hover:bg-zenx-hover text-white font-bold text-xs shadow-sm">
+              <i class="fa-solid fa-users mr-1.5"></i> Buat Grup Sekarang
+            </button>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase text-slate-400 mb-2">Chat Pribadi Langsung</h4>
+            <div class="space-y-1.5">
+              ${otherUsers.map(u => `
+                <button onclick="startPrivateChatWith('${u.id}')" class="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 transition">
+                  <div class="flex items-center gap-2.5">
+                    <img src="${u.avatar}" class="w-9 h-9 rounded-full object-cover" />
+                    <div class="text-left">
+                      <p class="font-bold text-xs flex items-center gap-1">${u.fullName} ${renderVerifiedBadge(u.verifiedBadge)}</p>
+                      <p class="text-[11px] text-slate-400">@${u.username} • ${u.zenxId}</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-bold text-zenx-primary">Chat</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function startPrivateChatWith(peerId) {
+      let existing = appState.chats.find(c => c.type === 'private' && c.participants.includes(currentUser.id) && c.participants.includes(peerId));
+      if (!existing) {
+        existing = {
+          id: 'c_priv_' + Date.now(),
+          type: 'private',
+          participants: [currentUser.id, peerId],
+          pinned: false,
+          archived: false,
+          unreadCount: 0,
+          pinnedMessageId: null,
+          messages: []
+        };
+        appState.chats.unshift(existing);
+        saveState();
+      }
+      closeGenericModal();
+      switchMainTab('chats');
+      openChat(existing.id);
+    }
+
+    function createNewGroupChat() {
+      const name = document.getElementById('new-group-name').value.trim();
+      const desc = document.getElementById('new-group-desc').value.trim();
+      if (!name) return showToast('Nama grup wajib diisi.', 'warning');
+
+      const selectedIds = Array.from(document.querySelectorAll('.grp-member-cb:checked')).map(cb => cb.value);
+      const participants = Array.from(new Set([currentUser.id, ...selectedIds]));
+
+      const newGroup = {
+        id: 'c_grp_' + Date.now(),
+        type: 'group',
+        name,
+        description: desc || 'Grup bisnis ZENX BUSINESS.',
+        avatar: `https://placehold.co/150x150/1677FF/FFFFFF?text=${name.slice(0, 2).toUpperCase()}`,
+        admins: [currentUser.id],
+        participants,
+        onlyAdminsCanSend: false,
+        requireApproval: false,
+        inviteCode: 'https://zenx.business/invite/' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        pinned: false,
+        archived: false,
+        unreadCount: 0,
+        pinnedMessageId: null,
+        messages: [
+          {
+            id: 'm_ginit_' + Date.now(),
+            senderId: currentUser.id,
+            type: 'text',
+            text: `Grup "${name}" telah dibuat.`,
+            time: 'Baru saja',
+            status: 'read',
+            reactions: {},
+            replyTo: null,
+            edited: false
+          }
+        ]
+      };
+      appState.chats.unshift(newGroup);
+      saveState();
+      closeGenericModal();
+      switchMainTab('chats');
+      openChat(newGroup.id);
+      showToast('Grup baru berhasil dibuat!', 'success');
+    }
+
+    function openChatInfoDrawer() {
+      if (!activeChatId) return;
+      const chat = appState.chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+
+      if (chat.type === 'private') {
+        const peerId = chat.participants.find(id => id !== currentUser.id);
+        const peer = getUserById(peerId);
+        const isBlocked = currentUser.blockedUsers && currentUser.blockedUsers.includes(peer.id);
+
+        openGenericModal('Detail Kontak Bisnis', `
+          <div class="text-center space-y-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <img src="${peer.avatar}" class="w-20 h-20 rounded-full object-cover mx-auto ring-4 ring-zenx-light" />
+            <h4 class="font-extrabold text-base flex items-center justify-center gap-1.5">${peer.fullName} ${renderVerifiedBadge(peer.verifiedBadge)}</h4>
+            <p class="text-xs text-zenx-primary font-semibold">@${peer.username} • ${peer.zenxId}</p>
+            <p class="text-xs text-slate-500">${peer.bio}</p>
+          </div>
+          <div class="space-y-2 pt-2">
+            <button onclick="togglePinChat('${chat.id}')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-xs font-semibold">
+              <span><i class="fa-solid fa-thumbtack text-zenx-primary mr-2"></i> ${chat.pinned ? 'Lepas Sematan Chat' : 'Sematkan Chat di Atas'}</span>
+            </button>
+            <button onclick="toggleArchiveChat('${chat.id}')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-xs font-semibold">
+              <span><i class="fa-solid fa-box-archive text-zenx-primary mr-2"></i> ${chat.archived ? 'Keluarkan dari Arsip' : 'Arsipkan Chat'}</span>
+            </button>
+            <button onclick="toggleBlockUser('${peer.id}')" class="w-full p-3 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 flex items-center justify-between text-xs font-bold">
+              <span><i class="fa-solid fa-ban mr-2"></i> ${isBlocked ? 'Buka Blokir Pengguna' : 'Blokir Pengguna'}</span>
+            </button>
+            <button onclick="showToast('Laporan dikirim ke tim moderasi ZENX BUSINESS.', 'warning'); closeGenericModal();" class="w-full p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 flex items-center justify-between text-xs font-bold">
+              <span><i class="fa-solid fa-flag mr-2"></i> Laporkan Pengguna</span>
+            </button>
+          </div>
+        `);
+      } else {
+        const isGroupAdmin = chat.admins.includes(currentUser.id);
+        openGenericModal('Pengaturan & Info Grup', `
+          <div class="space-y-3">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <img src="${chat.avatar}" class="w-14 h-14 rounded-2xl object-cover" />
+              <div class="flex-1 min-w-0">
+                <h4 class="font-extrabold text-sm">${chat.name}</h4>
+                <p class="text-xs text-slate-500">${chat.description}</p>
+              </div>
+            </div>
+
+            ${isGroupAdmin ? `
+              <div class="p-3 rounded-2xl bg-zenx-light/70 dark:bg-slate-800 space-y-2.5 text-xs">
+                <p class="font-bold text-zenx-primary uppercase text-[11px]">Kontrol Admin Grup</p>
+                <div class="flex items-center justify-between">
+                  <span>Hanya Admin yang bisa mengirim pesan</span>
+                  <input type="checkbox" ${chat.onlyAdminsCanSend ? 'checked' : ''} onchange="toggleGroupAdminOnly('${chat.id}', this.checked)" class="accent-zenx-primary w-4 h-4" />
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>Persetujuan anggota baru</span>
+                  <input type="checkbox" ${chat.requireApproval ? 'checked' : ''} onchange="chat.requireApproval=this.checked; saveState();" class="accent-zenx-primary w-4 h-4" />
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 flex items-center justify-between text-xs">
+              <span class="truncate text-slate-500 font-mono">${chat.inviteCode}</span>
+              <button onclick="copyTextFallback('${chat.inviteCode}')" class="px-2.5 py-1 rounded-lg bg-zenx-primary text-white font-bold shrink-0 ml-2">Salin Link</button>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold uppercase text-slate-400 mb-2">Anggota Grup (${chat.participants.length})</p>
+              <div class="space-y-1.5 max-h-44 overflow-y-auto">
+                ${chat.participants.map(pid => {
+                  const m = getUserById(pid);
+                  const isAdm = chat.admins.includes(pid);
+                  return `
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                      <div class="flex items-center gap-2">
+                        <img src="${m.avatar}" class="w-7 h-7 rounded-full object-cover" />
+                        <span class="font-bold">@${m.username} ${renderVerifiedBadge(m.verifiedBadge)}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        ${isAdm ? '<span class="px-2 py-0.5 rounded-full bg-zenx-light text-zenx-primary text-[10px] font-bold">Admin</span>' : ''}
+                        ${(isGroupAdmin && pid !== currentUser.id) ? `<button onclick="removeGroupMember('${chat.id}', '${pid}')" class="text-red-500 hover:underline text-[11px] font-semibold">Keluarkan</button>` : ''}
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function togglePinChat(chatId) {
+      const chat = appState.chats.find(c => c.id === chatId);
+      if (!chat) return;
+      chat.pinned = !chat.pinned;
+      saveState();
+      renderChatList();
+      closeGenericModal();
+      showToast(chat.pinned ? 'Chat disematkan.' : 'Sematan dilepas.', 'info');
+    }
+
+    function toggleArchiveChat(chatId) {
+      const chat = appState.chats.find(c => c.id === chatId);
+      if (!chat) return;
+      chat.archived = !chat.archived;
+      saveState();
+      renderChatList();
+      closeGenericModal();
+      showToast(chat.archived ? 'Chat diarsipkan.' : 'Chat dikembalikan dari arsip.', 'info');
+    }
+
+    function toggleBlockUser(peerId) {
+      if (!currentUser.blockedUsers) currentUser.blockedUsers = [];
+      const idx = currentUser.blockedUsers.indexOf(peerId);
+      if (idx > -1) {
+        currentUser.blockedUsers.splice(idx, 1);
+        showToast('Blokir pengguna dibuka.', 'success');
+      } else {
+        currentUser.blockedUsers.push(peerId);
+        showToast('Pengguna telah diblokir.', 'warning');
+      }
+      saveState();
+      closeGenericModal();
+    }
+
+    function toggleGroupAdminOnly(chatId, val) {
+      const chat = appState.chats.find(c => c.id === chatId);
+      if (!chat) return;
+      chat.onlyAdminsCanSend = val;
+      saveState();
+      openChat(chatId);
+      showToast(val ? 'Mode hanya admin yang dapat mengirim pesan diaktifkan.' : 'Semua anggota kini dapat mengirim pesan.', 'info');
+    }
+
+    function removeGroupMember(chatId, memberId) {
+      const chat = appState.chats.find(c => c.id === chatId);
+      if (!chat) return;
+      chat.participants = chat.participants.filter(id => id !== memberId);
+      chat.admins = chat.admins.filter(id => id !== memberId);
+      saveState();
+      openChatInfoDrawer();
+      showToast('Anggota dikeluarkan dari grup.', 'info');
+    }
+
+    function copyTextFallback(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Tautan berhasil disalin ke clipboard!', 'success');
+    }
+
+    // ---------------------------------------------------------------------
+    // STATUS, COMMUNITIES, CHANNELS, CALLS, SETTINGS & PROFILE
+    // ---------------------------------------------------------------------
+    function renderStatusList() {
+      const dayMs = 24 * 60 * 60 * 1000;
+      appState.statuses = appState.statuses.filter(s => (Date.now() - s.createdAt) < dayMs);
+
+      const container = document.getElementById('sidebar-content');
+      container.innerHTML = `
+        <div class="p-4">
+          <div onclick="openUploadStatusModal()" class="flex items-center gap-3 p-3 rounded-2xl bg-zenx-light/70 dark:bg-slate-800/80 border border-zenx-soft dark:border-slate-700 cursor-pointer hover:bg-zenx-light transition">
+            <div class="relative">
+              <img src="${currentUser.avatar}" class="w-12 h-12 rounded-full object-cover" />
+              <span class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-zenx-primary text-white flex items-center justify-center text-xs border-2 border-white dark:border-zenx-darkcard">
+                <i class="fa-solid fa-plus"></i>
+              </span>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Buat Status Saya</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Foto, video, teks, atau suara (hilang 24 jam)</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mt-5 mb-2 px-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pembaruan 24 Jam</span>
+            <button onclick="showToast('Privasi Status: Kontak Saya', 'info')" class="text-xs text-zenx-primary font-semibold hover:underline">Privasi Status</button>
+          </div>
+
+          <div class="space-y-2">
+            ${appState.statuses.map(st => {
+              const author = getUserById(st.userId);
+              const hrsAgo = Math.max(1, Math.floor((Date.now() - st.createdAt) / 3600000));
+              return `
+                <div onclick="viewStatus('${st.id}')" class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition">
+                  <div class="p-0.5 rounded-full ring-2 ring-zenx-primary">
+                    <img src="${author.avatar}" class="w-11 h-11 rounded-full object-cover" />
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1">${author.fullName} ${renderVerifiedBadge(author.verifiedBadge)}</h4>
+                    <p class="text-xs text-slate-400">${hrsAgo} jam lalu • ${st.type.toUpperCase()} (${st.viewers.length} dilihat)</p>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function openUploadStatusModal() {
+      openGenericModal('Upload Status Baru (Aktif 24 Jam)', `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Tipe Status</label>
+            <select id="new-status-type" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+              <option value="text">Status Teks (Latar Biru ZENX)</option>
+              <option value="image">Status Foto / Poster Bisnis</option>
+              <option value="video">Status Video Singkat</option>
+              <option value="voice">Status Suara (Voice Status)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Konten / Caption Status</label>
+            <textarea id="new-status-text" rows="3" placeholder="Bagikan informasi bisnis Anda..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:border-zenx-primary"></textarea>
+          </div>
+          <button onclick="publishStatus()" class="w-full py-2.5 rounded-xl bg-zenx-primary text-white font-bold text-xs shadow-md">
+            Publikasikan Status Sekarang
+          </button>
+        </div>
+      `);
+    }
+
+    function publishStatus() {
+      const type = document.getElementById('new-status-type').value;
+      const text = document.getElementById('new-status-text').value.trim();
+      if (!text) return showToast('Konten status wajib diisi.', 'warning');
+
+      appState.statuses.unshift({
+        id: 'st_' + Date.now(),
+        userId: currentUser.id,
+        type,
+        imageUrl: (type === 'image' || type === 'video') ? 'https://placehold.co/600x900/1677FF/FFFFFF?text=ZENX+BUSINESS+MEDIA' : null,
+        content: text,
+        bgGradient: 'from-zenx-primary to-sky-500',
+        createdAt: Date.now(),
+        viewers: []
+      });
+      saveState();
+      closeGenericModal();
+      renderStatusList();
+      showToast('Status dipublikasikan! Akan hilang otomatis setelah 24 jam.', 'success');
+    }
+
+    function viewStatus(statusId) {
+      const st = appState.statuses.find(s => s.id === statusId);
+      if (!st) return;
+      currentViewedStoryId = statusId;
+      if (!st.viewers.includes(currentUser.id)) {
+        st.viewers.push(currentUser.id);
+        saveState();
+      }
+
+      const author = getUserById(st.userId);
+      document.getElementById('story-viewer-avatar').src = author.avatar;
+      document.getElementById('story-viewer-name').innerHTML = `${author.fullName} ${renderVerifiedBadge(author.verifiedBadge)}`;
+      document.getElementById('story-viewer-count').textContent = st.viewers.length;
+
+      const stage = document.getElementById('story-viewer-stage');
+      if (st.type === 'image' || st.type === 'video') {
+        stage.innerHTML = `
+          <img src="${st.imageUrl}" class="max-h-[52vh] rounded-2xl shadow-lg mb-4 object-contain" />
+          <p class="text-sm font-medium bg-black/45 px-4 py-2 rounded-xl">${st.content}</p>`;
+      } else if (st.type === 'voice') {
+        stage.innerHTML = `
+          <div class="w-full p-6 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-800 shadow-xl">
+            <i class="fa-solid fa-microphone-lines text-4xl mb-3 animate-pulse"></i>
+            <p class="text-xs uppercase tracking-widest text-sky-200 mb-2">Status Suara • 0:12</p>
+            <p class="text-sm font-semibold">"${st.content}"</p>
+          </div>`;
+      } else {
+        stage.innerHTML = `
+          <div class="w-full h-full rounded-3xl bg-gradient-to-br ${st.bgGradient || 'from-blue-600 to-cyan-500'} flex items-center justify-center p-6 shadow-inner">
+            <p class="text-lg sm:text-xl font-bold leading-relaxed">${st.content}</p>
+          </div>`;
+      }
+
+      const fill = document.getElementById('story-progress-fill');
+      fill.classList.remove('story-bar-active');
+      void fill.offsetWidth;
+      fill.classList.add('story-bar-active');
+
+      document.getElementById('story-viewer-modal').classList.remove('hidden');
+      if (activeStoryTimer) clearTimeout(activeStoryTimer);
+      activeStoryTimer = setTimeout(closeStoryViewer, 5000);
+    }
+
+    function closeStoryViewer() {
+      document.getElementById('story-viewer-modal').classList.add('hidden');
+      if (activeStoryTimer) clearTimeout(activeStoryTimer);
+    }
+
+    function showStoryViewersList() {
+      const st = appState.statuses.find(s => s.id === currentViewedStoryId);
+      if (!st) return;
+      const names = st.viewers.map(id => '@' + getUserById(id).username).join(', ') || 'Belum ada penonton';
+      showToast(`Penonton (${st.viewers.length}): ${names}`, 'info');
+    }
+
+    function sendStoryReply() {
+      const input = document.getElementById('story-reply-input');
+      if (!input.value.trim()) return;
+      showToast(`Balasan status terkirim: "${input.value.trim()}"`, 'success');
+      input.value = '';
+    }
+
+    function renderCommunitiesList(q = '') {
+      const container = document.getElementById('sidebar-content');
+      const filtered = appState.communities.filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
+      container.innerHTML = `
+        <div class="p-4 space-y-3">
+          <button onclick="openNewChatModal(true)" class="w-full py-2.5 rounded-2xl bg-zenx-primary hover:bg-zenx-hover text-white text-xs font-bold shadow-md shadow-blue-500/20 transition">
+            <i class="fa-solid fa-plus mr-1.5"></i> Buat Komunitas / Grup Baru
+          </button>
+          ${filtered.map(com => `
+            <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-2.5">
+              <div class="flex items-center gap-3">
+                <img src="${com.avatar}" class="w-12 h-12 rounded-2xl object-cover" />
+                <div>
+                  <h4 class="font-bold text-sm text-slate-900 dark:text-white">${com.name}</h4>
+                  <p class="text-xs text-zenx-primary font-semibold">${com.membersCount.toLocaleString('id-ID')} Anggota</p>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${com.description}</p>
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-700/70 space-y-1">
+                <p class="text-[10px] font-bold uppercase text-slate-400">Grup dalam Komunitas:</p>
+                ${com.linkedGroups.map(g => `<div class="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2 py-1"><i class="fa-solid fa-hashtag text-zenx-primary text-[10px]"></i> ${g}</div>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    function escapeChannelText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function renderChannelsList(q = '') {
+      const container = document.getElementById('sidebar-content');
+      const filtered = (appState.channels || []).filter(ch => ch.name.toLowerCase().includes(q.toLowerCase()));
+      container.innerHTML = `
+        <div class="p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Saluran</span>
+            <button onclick="openCreateChannelModal()" class="text-xs font-bold text-zenx-primary hover:underline">+ Buat Saluran</button>
+          </div>
+          ${filtered.length ? filtered.map(ch => `
+            <button onclick="openChannelChat('${ch.id}')" class="w-full text-left p-3 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center gap-3 hover:border-zenx-primary transition">
+              <img src="${ch.avatar}" class="w-11 h-11 rounded-full object-cover" />
+              <span class="min-w-0 flex-1">
+                <span class="block font-bold text-sm text-slate-900 dark:text-white truncate">${escapeChannelText(ch.name)} ${renderVerifiedBadge(ch.verifiedBadge)}</span>
+                <span class="block text-[11px] text-slate-400 truncate">${(ch.messages || []).length ? escapeChannelText(ch.messages[ch.messages.length-1].text) : 'Belum ada pesan'} </span>
+                <span class="block text-[10px] text-slate-400">${(ch.followers || 0).toLocaleString('id-ID')} pengikut</span>
+              </span>
+              <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+            </button>
+          `).join('') : `<div class="py-12 text-center text-slate-400"><i class="fa-solid fa-bullhorn text-3xl mb-3"></i><p class="text-sm font-semibold">Belum ada saluran</p><p class="text-xs mt-1">Buat saluran pertama untuk memulai.</p></div>`}
+        </div>`;
+    }
+
+    function openChannelChat(chId) {
+      const ch = appState.channels.find(c => c.id === chId);
+      if (!ch) return;
+      const isOwner = ch.ownerId === currentUser.id;
+      const messages = ch.messages || [];
+      openGenericModal(ch.name, `
+        <div class="flex flex-col h-[65vh] min-h-[360px]">
+          <div class="text-[11px] text-slate-400 pb-3 border-b border-slate-200 dark:border-slate-700">${(ch.followers || 0).toLocaleString('id-ID')} pengikut · ${isOwner ? 'Anda pemilik saluran' : 'Hanya pemilik yang dapat mengirim pesan'}</div>
+          <div id="channel-chat-messages" class="flex-1 overflow-y-auto py-3 space-y-3">
+            ${messages.length ? messages.map(m => `
+              <div class="flex ${m.senderId === currentUser.id ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[88%] rounded-2xl px-3 py-2 ${m.senderId === currentUser.id ? 'bg-zenx-primary text-white rounded-br-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-md'}">
+                  <p class="text-xs whitespace-pre-wrap break-words">${escapeChannelText(m.text)}</p>
+                  <p class="text-[10px] opacity-60 text-right mt-1">${escapeChannelText(m.time)}</p>
+                </div>
+              </div>`).join('') : `<div class="h-full flex items-center justify-center text-xs text-slate-400">Belum ada pesan di saluran ini.</div>`}
+          </div>
+          ${isOwner ? `<div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex gap-2"><textarea id="channel-message-input" rows="2" placeholder="Tulis pesan untuk pengikut..." class="flex-1 resize-none rounded-xl p-3 text-xs bg-slate-100 dark:bg-slate-800 border-0 focus:ring-2 focus:ring-zenx-primary"></textarea><button onclick="sendChannelMessage('${ch.id}')" class="px-4 rounded-xl bg-zenx-primary text-white"><i class="fa-solid fa-paper-plane"></i></button></div>` : `<div class="pt-3 border-t border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400">Hanya pemilik saluran yang dapat mengirim pesan.</div>`}
+        </div>`);
+      setTimeout(() => { const box = document.getElementById('channel-chat-messages'); if (box) box.scrollTop = box.scrollHeight; }, 0);
+    }
+
+    function sendChannelMessage(chId) {
+      const ch = appState.channels.find(c => c.id === chId);
+      if (!ch) return;
+      if (ch.ownerId !== currentUser.id) return showToast('Hanya pemilik saluran yang dapat mengirim pesan.', 'warning');
+      const input = document.getElementById('channel-message-input');
+      const message = input ? input.value.trim() : '';
+      if (!message) return;
+      ch.messages = ch.messages || [];
+      ch.messages.push({ id: 'cm_' + Date.now(), senderId: currentUser.id, text: message, time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) });
+      saveState();
+      openChannelChat(chId);
+      renderChannelsList();
+    }
+
+    function openCreateChannelModal() {
+      openGenericModal('Buat Saluran Baru', `
+        <div class="space-y-3">
+          <div><label class="block text-xs font-bold mb-1">Nama Saluran</label><input id="new-ch-name" type="text" placeholder="Masukkan nama saluran" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" /></div>
+          <p class="text-[11px] text-slate-400">Setelah dibuat, hanya akun pembuat saluran yang dapat mengirim pesan. Pengikut hanya dapat membaca.</p>
+          <button onclick="createNewChannel()" class="w-full py-2.5 rounded-xl bg-zenx-primary text-white font-bold text-xs">Buat Saluran</button>
+        </div>`);
+    }
+
+    function createNewChannel() {
+      const name = document.getElementById('new-ch-name').value.trim();
+      if (!name) return showToast('Nama saluran wajib diisi.', 'warning');
+      appState.channels.unshift({
+        id: 'ch_' + Date.now(), name,
+        handle: '@' + name.toLowerCase().replace(/\s+/g, '_'),
+        ownerId: currentUser.id,
+        verifiedBadge: currentUser.verifiedBadge,
+        avatar: `https://placehold.co/150x150/1677FF/FFFFFF?text=${encodeURIComponent(name.slice(0, 2).toUpperCase())}`,
+        followers: 1, following: true, muted: false, messages: []
+      });
+      saveState(); closeGenericModal(); renderChannelsList();
+      showToast('Saluran berhasil dibuat. Anda adalah pemiliknya.', 'success');
+    }
+
+    function renderCallsList() {
+      const container = document.getElementById('sidebar-content');
+      container.innerHTML = `
+        <div class="p-4 space-y-2">
+          ${appState.calls.map(c => {
+            const peer = getUserById(c.peerId);
+            const icon = c.direction === 'missed'
+              ? '<i class="fa-solid fa-phone-slash text-red-500"></i>'
+              : c.direction === 'incoming'
+                ? '<i class="fa-solid fa-arrow-down-left text-emerald-500"></i>'
+                : '<i class="fa-solid fa-arrow-up-right text-zenx-primary"></i>';
+            return `
+              <div class="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                <div class="flex items-center gap-3">
+                  <img src="${peer.avatar}" class="w-11 h-11 rounded-full object-cover" />
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1">${peer.fullName} ${renderVerifiedBadge(peer.verifiedBadge)}</h4>
+                    <p class="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">${icon} ${c.time} • ${c.duration}</p>
+                  </div>
+                </div>
+                <button onclick="startSimulatedCall('${c.type}', '${peer.id}')" class="w-9 h-9 rounded-xl bg-zenx-light dark:bg-slate-800 text-zenx-primary flex items-center justify-center">
+                  <i class="fa-solid fa-${c.type === 'video' ? 'video' : 'phone'} text-xs"></i>
+                </button>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function startSimulatedCall(type, peerId = null) {
+      let peer = null;
+      if (peerId) peer = getUserById(peerId);
+      else if (activeChatId) {
+        const chat = appState.chats.find(c => c.id === activeChatId);
+        const pid = chat.participants.find(id => id !== currentUser.id) || chat.participants[0];
+        peer = getUserById(pid);
+      }
+      if (!peer) return;
+
+      document.getElementById('call-type-badge').textContent = type === 'video' ? 'Panggilan Video HD Terenkripsi' : 'Panggilan Suara Terenkripsi';
+      document.getElementById('call-avatar').src = peer.avatar;
+      document.getElementById('call-name').textContent = peer.fullName;
+      document.getElementById('call-modal').classList.remove('hidden');
+
+      let sec = 0;
+      if (callTimerInterval) clearInterval(callTimerInterval);
+      callTimerInterval = setInterval(() => {
+        sec++;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('call-status-text').textContent = `${m}:${s} • Terhubung`;
+      }, 1000);
+
+      appState.calls.unshift({ id: 'call_' + Date.now(), peerId: peer.id, type, direction: 'outgoing', time: 'Baru saja', duration: '00:15' });
+      saveState();
+    }
+
+    function endSimulatedCall() {
+      document.getElementById('call-modal').classList.add('hidden');
+      if (callTimerInterval) clearInterval(callTimerInterval);
+      showToast('Panggilan berakhir.', 'info');
+    }
+
+    // Settings & Profile
+    function renderSettingsList() {
+      const container = document.getElementById('sidebar-content');
+      container.innerHTML = `
+        <div class="p-4 space-y-4">
+          <div onclick="openProfileModal()" class="p-4 rounded-2xl bg-gradient-to-r from-zenx-primary to-blue-600 text-white flex items-center gap-3.5 cursor-pointer shadow-lg shadow-blue-500/20">
+            <img src="${currentUser.avatar}" class="w-14 h-14 rounded-full object-cover ring-2 ring-white/60" />
+            <div class="min-w-0 flex-1">
+              <h4 class="font-extrabold text-base flex items-center gap-1.5 truncate">${currentUser.fullName} ${renderVerifiedBadge(currentUser.verifiedBadge)}</h4>
+              <p class="text-xs text-blue-100 truncate">@${currentUser.username} • ${currentUser.zenxId}</p>
+              <p class="text-[11px] text-blue-200 mt-0.5 truncate">${currentUser.bio}</p>
+            </div>
+            <i class="fa-solid fa-qrcode text-xl opacity-80"></i>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-3">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-zenx-primary">Tampilan & Wallpaper</h5>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium">Mode Gelap (Dark Mode)</span>
+              <button onclick="toggleDarkMode()" class="px-3 py-1.5 rounded-xl bg-zenx-light dark:bg-slate-700 text-zenx-primary dark:text-sky-300 text-xs font-bold">Ubah Mode</button>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1.5">Wallpaper Ruang Chat</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="changeWallpaper('wp-default')" class="py-2 rounded-xl border text-xs font-semibold ${appState.settings.wallpaper === 'wp-default' ? 'border-zenx-primary bg-zenx-light text-zenx-primary' : 'border-slate-200 dark:border-slate-700'}">Pola Biru</button>
+                <button onclick="changeWallpaper('wp-blue-wave')" class="py-2 rounded-xl border text-xs font-semibold ${appState.settings.wallpaper === 'wp-blue-wave' ? 'border-zenx-primary bg-zenx-light text-zenx-primary' : 'border-slate-200 dark:border-slate-700'}">Gradasi Biru</button>
+                <button onclick="changeWallpaper('wp-minimal')" class="py-2 rounded-xl border text-xs font-semibold ${appState.settings.wallpaper === 'wp-minimal' ? 'border-zenx-primary bg-zenx-light text-zenx-primary' : 'border-slate-200 dark:border-slate-700'}">Putih Bersih</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1.5">Ukuran Teks Chat</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="changeFontSize('text-xs')" class="py-1.5 rounded-xl border text-xs ${appState.settings.fontSize === 'text-xs' ? 'border-zenx-primary bg-zenx-light text-zenx-primary font-bold' : 'border-slate-200 dark:border-slate-700'}">Kecil</button>
+                <button onclick="changeFontSize('text-sm')" class="py-1.5 rounded-xl border text-xs ${appState.settings.fontSize === 'text-sm' ? 'border-zenx-primary bg-zenx-light text-zenx-primary font-bold' : 'border-slate-200 dark:border-slate-700'}">Sedang</button>
+                <button onclick="changeFontSize('text-base')" class="py-1.5 rounded-xl border text-xs ${appState.settings.fontSize === 'text-base' ? 'border-zenx-primary bg-zenx-light text-zenx-primary font-bold' : 'border-slate-200 dark:border-slate-700'}">Besar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-2.5">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-zenx-primary">Privasi, Perangkat & Keamanan</h5>
+            <div class="flex items-center justify-between py-1">
+              <div>
+                <p class="text-xs font-semibold">Verifikasi Dua Langkah (OTP Gmail)</p>
+                <p class="text-[11px] text-slate-400">Wajibkan OTP 6 digit saat masuk</p>
+              </div>
+              <input type="checkbox" ${currentUser.twoFactor ? 'checked' : ''} onchange="currentUser.twoFactor=this.checked; saveState(); showToast('Pengaturan 2FA diperbarui.', 'success');" class="w-4 h-4 accent-zenx-primary" />
+            </div>
+            <button onclick="openPrivacyModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-semibold flex items-center justify-between">
+              <span><i class="fa-solid fa-user-shield text-zenx-primary mr-2"></i> Privasi Foto, Online & Terakhir Dilihat</span>
+              <i class="fa-solid fa-chevron-right text-slate-400"></i>
+            </button>
+            <button onclick="openDevicesModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-semibold flex items-center justify-between">
+              <span><i class="fa-solid fa-laptop-mobile text-zenx-primary mr-2"></i> Kelola Perangkat Login & Sesi</span>
+              <i class="fa-solid fa-chevron-right text-slate-400"></i>
+            </button>
+            <button onclick="openChangePasswordModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-semibold flex items-center justify-between">
+              <span><i class="fa-solid fa-key text-zenx-primary mr-2"></i> Ubah Password Akun</span>
+              <i class="fa-solid fa-chevron-right text-slate-400"></i>
+            </button>
+          </div>
+
+          <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-red-50 dark:bg-red-950/50 hover:bg-red-100 text-red-600 font-bold text-xs transition">
+            <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Keluar (Logout)
+          </button>
+        </div>`;
+    }
+
+    function changeWallpaper(wp) {
+      appState.settings.wallpaper = wp;
+      saveState();
+      applyWallpaper();
+      renderSettingsList();
+    }
+
+    function applyWallpaper() {
+      const ws = document.getElementById('chat-workspace');
+      ws.classList.remove('wp-default', 'wp-blue-wave', 'wp-minimal');
+      ws.classList.add(appState.settings.wallpaper || 'wp-default');
+    }
+
+    function changeFontSize(sz) {
+      appState.settings.fontSize = sz;
+      saveState();
+      renderSettingsList();
+      if (activeChatId) {
+        const chat = appState.chats.find(c => c.id === activeChatId);
+        if (chat) renderMessages(chat);
+      }
+    }
+
+    function openProfileModal() {
+      openGenericModal('Profil Pengguna & ZENX ID', `
+        <div class="space-y-4">
+          <div class="flex flex-col items-center text-center">
+            <img src="${currentUser.avatar}" class="w-20 h-20 rounded-full object-cover ring-4 ring-zenx-light" />
+            <h4 class="font-extrabold text-base mt-2 flex items-center gap-1.5">${currentUser.fullName} ${renderVerifiedBadge(currentUser.verifiedBadge)}</h4>
+            <p class="text-xs text-slate-500">@${currentUser.username} • ${currentUser.gmail}</p>
+            <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zenx-light dark:bg-slate-800 text-zenx-primary font-mono text-xs font-bold">
+              <span>ZENX ID: ${currentUser.zenxId}</span>
+              <button onclick="copyTextFallback('${currentUser.zenxId}')" title="Salin ZENX ID"><i class="fa-regular fa-copy"></i></button>
+            </div>
+          </div>
+
+          <!-- Dynamic SVG QR Code Profile -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col items-center">
+            <svg width="110" height="110" viewBox="0 0 110 110" class="rounded-xl bg-white p-2 shadow-sm">
+              <rect x="8" y="8" width="28" height="28" rx="4" fill="#1677FF"/>
+              <rect x="14" y="14" width="16" height="16" rx="2" fill="#FFFFFF"/>
+              <rect x="18" y="18" width="8" height="8" fill="#1677FF"/>
+              <rect x="74" y="8" width="28" height="28" rx="4" fill="#1677FF"/>
+              <rect x="80" y="14" width="16" height="16" rx="2" fill="#FFFFFF"/>
+              <rect x="84" y="18" width="8" height="8" fill="#1677FF"/>
+              <rect x="8" y="74" width="28" height="28" rx="4" fill="#1677FF"/>
+              <rect x="14" y="80" width="16" height="16" rx="2" fill="#FFFFFF"/>
+              <rect x="18" y="84" width="8" height="8" fill="#1677FF"/>
+              <rect x="46" y="14" width="18" height="8" fill="#0F172A"/>
+              <rect x="44" y="44" width="22" height="22" rx="4" fill="#1677FF"/>
+              <rect x="14" y="48" width="20" height="10" fill="#0F172A"/>
+              <rect x="74" y="50" width="24" height="12" fill="#0F172A"/>
+              <rect x="48" y="76" width="14" height="22" fill="#0F172A"/>
+              <rect x="72" y="76" width="26" height="10" fill="#1677FF"/>
+            </svg>
+            <p class="text-[11px] text-slate-400 mt-2">Pindai QR Code untuk terhubung dengan @${currentUser.username}</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-xs font-bold mb-1">Nama Tampilan</label>
+              <input id="edit-prof-name" type="text" maxlength="40" value="${currentUser.fullName}" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Bio Bisnis</label>
+              <textarea id="edit-prof-bio" rows="2" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">${currentUser.bio}</textarea>
+            </div>
+            <button onclick="saveProfileChanges()" class="w-full py-2.5 rounded-xl bg-zenx-primary text-white font-bold text-xs">Simpan Perubahan Profil</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveProfileChanges() {
+      const name = document.getElementById('edit-prof-name').value.trim();
+      const bio = document.getElementById('edit-prof-bio').value.trim();
+      if (!name) return showToast('Nama tampilan tidak boleh kosong.', 'error');
+      currentUser.fullName = name.slice(0, 40);
+      currentUser.bio = bio;
+      saveState();
+      closeGenericModal();
+      if (activeMainTab === 'settings') renderSettingsList();
+      showToast('Profil berhasil diperbarui!', 'success');
+    }
+
+    function openPrivacyModal() {
+      openGenericModal('Pengaturan Privasi Akun', `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+            <span class="font-semibold">Siapa yang dapat melihat Foto Profil</span>
+            <select onchange="currentUser.privacy.avatar=this.value; saveState();" class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="everyone" ${currentUser.privacy.avatar==='everyone'?'selected':''}>Semua Orang</option>
+              <option value="contacts" ${currentUser.privacy.avatar==='contacts'?'selected':''}>Kontak Saya</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+            <span class="font-semibold">Status Online & Terakhir Dilihat</span>
+            <select onchange="currentUser.privacy.online=this.value; saveState();" class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="everyone" ${currentUser.privacy.online==='everyone'?'selected':''}>Semua Orang</option>
+              <option value="nobody" ${currentUser.privacy.online==='nobody'?'selected':''}>Tidak Ada</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+            <span class="font-semibold">Privasi Status 24 Jam</span>
+            <select onchange="currentUser.privacy.status=this.value; saveState();" class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="everyone">Kontak Saya</option>
+              <option value="selected">Kontak Tertentu</option>
+            </select>
+          </div>
+          <button onclick="closeGenericModal(); showToast('Pengaturan privasi disimpan.', 'success');" class="w-full py-2.5 rounded-xl bg-zenx-primary text-white font-bold">Selesai</button>
+        </div>
+      `);
+    }
+
+    function openDevicesModal() {
+      openGenericModal('Kelola Perangkat Login & Sesi', `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-zenx-light/70 dark:bg-slate-800 border border-zenx-soft dark:border-slate-700 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-desktop text-zenx-primary text-lg"></i>
+              <div>
+                <p class="font-bold">Web Browser (Sesi Saat Ini)</p>
+                <p class="text-[11px] text-emerald-600 font-semibold">● Aktif Sekarang • Terenkripsi</p>
+              </div>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-mobile-screen-button text-slate-400 text-lg"></i>
+              <div>
+                <p class="font-bold">ZENX BUSINESS Mobile App</p>
+                <p class="text-[11px] text-slate-400">Terakhir aktif hari ini, 14:20</p>
+              </div>
+            </div>
+            <button onclick="showToast('Sesi perangkat mobile diputuskan.', 'info')" class="text-red-500 font-bold hover:underline">Putuskan</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openChangePasswordModal() {
+      openGenericModal('Ubah Password ZENX BUSINESS', `
+        <div class="space-y-3 text-xs">
+          <input id="old-pass-inp" type="password" placeholder="Password saat ini" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <input id="new-pass-inp" type="password" placeholder="Password baru (minimal 6 karakter)" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <button onclick="executeChangePassword()" class="w-full py-2.5 rounded-xl bg-zenx-primary text-white font-bold">Perbarui Password</button>
+        </div>
+      `);
+    }
+
+    function executeChangePassword() {
+      const oldP = document.getElementById('old-pass-inp').value;
+      const newP = document.getElementById('new-pass-inp').value;
+      if (hashPassword(oldP) !== currentUser.passwordHash) return showToast('Password saat ini salah!', 'error');
+      if (newP.length < 6) return showToast('Password baru minimal 6 karakter.', 'warning');
+      currentUser.passwordHash = hashPassword(newP);
+      saveState();
+      closeGenericModal();
+      showToast('Password akun berhasil diubah dan di-hash aman.', 'success');
+    }
+
+    // ---------------------------------------------------------------------
+    // ADMIN PANEL ZENX BUSINESS (STRICT SECURITY & FULL CRUD CONTROLS)
+    // ---------------------------------------------------------------------
+    function openAdminPanel() {
+      // Strict Backend-style Security Check
+      if (!currentUser || currentUser.role !== 'admin' || currentUser.username !== 'zenxdev') {
+        showToast('AKSES DITOLAK: Halaman ini khusus untuk Administrator zenxdev!', 'error');
+        return;
+      }
+      document.getElementById('admin-panel-modal').classList.remove('hidden');
+      switchAdminTab('dashboard');
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('admin-panel-modal').classList.add('hidden');
+      renderChatList();
+    }
+
+    function switchAdminTab(tab) {
+      activeAdminTab = tab;
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-zenx-primary transition whitespace-nowrap';
+      });
+      const active = document.getElementById(`admin-tab-${tab}`);
+      if (active) active.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zenx-primary text-white shadow-sm transition whitespace-nowrap';
+
+      if (tab === 'dashboard') renderAdminDashboard();
+      else if (tab === 'users') renderAdminUsersManager();
+      else if (tab === 'logs') renderAdminLogs();
+    }
+
+    function logAdminAction(actionText) {
+      appState.adminLogs.unshift({
+        id: 'log_' + Date.now(),
+        admin: currentUser.username,
+        action: actionText,
+        time: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      });
+      saveState();
+    }
+
+    function renderAdminDashboard() {
+      const totalUsers = appState.users.length;
+      const onlineUsers = appState.users.filter(u => u.online && !checkUserBanStatus(u)).length;
+      const bannedUsers = appState.users.filter(u => checkUserBanStatus(u)).length;
+      const totalMessages = appState.chats.reduce((sum, c) => sum + c.messages.length, 0);
+      const totalGroups = appState.chats.filter(c => c.type === 'group').length;
+      const totalChannels = appState.channels.length;
+
+      const body = document.getElementById('admin-panel-body');
+      body.innerHTML = `
+        <div class="space-y-6">
+          <!-- KPI Stats Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-blue-100 dark:border-slate-800 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Total Pengguna</p>
+              <p class="text-2xl font-extrabold text-zenx-primary mt-1">${totalUsers}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-blue-100 dark:border-slate-800 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Pengguna Online</p>
+              <p class="text-2xl font-extrabold text-emerald-500 mt-1">${onlineUsers}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-blue-100 dark:border-slate-800 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Akun Diblokir</p>
+              <p class="text-2xl font-extrabold text-red-500 mt-1">${bannedUsers}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-blue-100 dark:border-slate-800 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Total Pesan</p>
+              <p class="text-2xl font-extrabold text-slate-800 dark:text-white mt-1">${totalMessages}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-blue-100 dark:border-slate-800 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Total Grup</p>
+              <p class="text-2xl font-extrabold text-indigo-500 mt-1">${totalGroups}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-blue-100 dark:border-slate-800 shadow-sm">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Total Channel</p>
+              <p class="text-2xl font-extrabold text-sky-500 mt-1">${totalChannels}</p>
+            </div>
+          </div>
+
+          <!-- Recent Users & Recent Activity -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-slate-200/80 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">Daftar Pengguna Terbaru</h4>
+                <button onclick="switchAdminTab('users')" class="text-xs font-bold text-zenx-primary hover:underline">Kelola Semua</button>
+              </div>
+              <div class="space-y-2.5">
+                ${appState.users.map(u => {
+                  const ban = checkUserBanStatus(u);
+                  return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${u.avatar}" class="w-9 h-9 rounded-full object-cover" />
+                        <div class="min-w-0">
+                          <p class="font-bold text-xs flex items-center gap-1 truncate">@${u.username} ${renderVerifiedBadge(u.verifiedBadge)}</p>
+                          <p class="text-[11px] text-slate-400 truncate">${u.gmail} • Daftar: ${u.registeredAt}</p>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ban ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'}">
+                        ${ban ? 'BANNED' : 'AKTIF'}
+                      </span>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-slate-200/80 dark:border-slate-800">
+              <h4 class="font-extrabold text-sm text-slate-900 dark:text-white mb-3">Aktivitas & Log Moderasi Terbaru</h4>
+              <div class="space-y-2.5">
+                ${appState.adminLogs.slice(0, 6).map(log => `
+                  <div class="p-3 rounded-xl bg-zenx-light/50 dark:bg-slate-800/70 border border-blue-100 dark:border-slate-700 text-xs">
+                    <p class="font-semibold text-slate-800 dark:text-slate-100">${log.action}</p>
+                    <p class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-shield-halved text-zenx-primary mr-1"></i>Oleh @${log.admin} • ${log.time}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminUsersManager(searchQuery = '') {
+      const q = searchQuery.trim().toLowerCase();
+      const filteredUsers = appState.users.filter(u =>
+        u.username.toLowerCase().includes(q) || u.gmail.toLowerCase().includes(q) || u.zenxId.toLowerCase().includes(q)
+      );
+
+      const body = document.getElementById('admin-panel-body');
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-zenx-darkcard p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Manajemen Pengguna, Verifikasi & Sistem Ban</h3>
+              <p class="text-xs text-slate-400">Pilih pengguna untuk mengatur Centang Verifikasi 5 warna, Ban durasi fleksibel, Unban, atau Hapus akun.</p>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input value="${searchQuery}" oninput="renderAdminUsersManager(this.value)" type="text" placeholder="Cari username, Gmail, atau ZENX ID..."
+                class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-zenx-primary" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filteredUsers.map(u => {
+              const ban = checkUserBanStatus(u);
+              const isRootAdmin = u.username === 'zenxdev';
+              return `
+                <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border ${ban ? 'border-red-300 dark:border-red-900' : 'border-slate-200/80 dark:border-slate-800'} shadow-sm space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="${u.avatar}" class="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-slate-700" />
+                      <div class="min-w-0">
+                        <h4 class="font-extrabold text-sm flex items-center gap-1.5 truncate">${u.fullName} ${renderVerifiedBadge(u.verifiedBadge)}</h4>
+                        <p class="text-xs text-zenx-primary font-semibold">@${u.username} • ${u.zenxId}</p>
+                        <p class="text-[11px] text-slate-400 truncate">${u.gmail} • Daftar: ${u.registeredAt}</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${ban ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'}">
+                      ${ban ? 'BANNED' : 'AKTIF'}
+                    </span>
+                  </div>
+
+                  ${ban ? `
+                    <div class="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-[11px] text-red-700 dark:text-red-300">
+                      <p class="font-bold">Alasan: ${ban.reason}</p>
+                      <p class="mt-0.5">Durasi: ${ban.permanent ? 'PERMANEN' : 'Sisa ' + formatRemainingTime(ban.until - Date.now())}</p>
+                    </div>
+                  ` : ''}
+
+                  <!-- Verification Badge Selector (5 Colors + Remove) -->
+                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <p class="text-[11px] font-bold text-slate-500 mb-1.5">Centang Verifikasi:</p>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button onclick="adminSetBadge('${u.id}', 'blue')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${u.verifiedBadge==='blue'?'border-[#1677FF] bg-blue-50 text-[#1677FF]':'border-slate-200 dark:border-slate-700'}">🔵 Biru</button>
+                      <button onclick="adminSetBadge('${u.id}', 'green')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${u.verifiedBadge==='green'?'border-emerald-500 bg-emerald-50 text-emerald-600':'border-slate-200 dark:border-slate-700'}">🟢 Hijau</button>
+                      <button onclick="adminSetBadge('${u.id}', 'yellow')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${u.verifiedBadge==='yellow'?'border-amber-400 bg-amber-50 text-amber-600':'border-slate-200 dark:border-slate-700'}">🟡 Kuning</button>
+                      <button onclick="adminSetBadge('${u.id}', 'red')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${u.verifiedBadge==='red'?'border-rose-500 bg-rose-50 text-rose-600':'border-slate-200 dark:border-slate-700'}">🔴 Merah</button>
+                      <button onclick="adminSetBadge('${u.id}', 'rainbow')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${u.verifiedBadge==='rainbow'?'border-purple-500 bg-purple-50 text-purple-600':'border-slate-200 dark:border-slate-700'}">🌈 Rainbow</button>
+                      <button onclick="adminSetBadge('${u.id}', 'none')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500">Hapus</button>
+                    </div>
+                  </div>
+
+                  <!-- Ban / Unban / Delete Actions -->
+                  ${!isRootAdmin ? `
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="openAdminBanModal('${u.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+                          <i class="fa-solid fa-gavel mr-1"></i> Ban Pengguna
+                        </button>
+                        ${ban ? `
+                          <button onclick="confirmAdminUnban('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            <i class="fa-solid fa-unlock mr-1"></i> Unban
+                          </button>
+                        ` : ''}
+                      </div>
+                      <button onclick="confirmAdminDeleteUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/60 hover:bg-red-600 hover:text-white text-red-600 text-xs font-bold transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Hapus Akun
+                      </button>
+                    </div>
+                  ` : '<p class="text-[11px] text-zenx-primary font-semibold pt-1"><i class="fa-solid fa-shield-check mr-1"></i>Akun Administrator Utama (Dilindungi)</p>'}
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function adminSetBadge(userId, badgeType) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const user = getUserById(userId);
+      if (!user) return;
+      user.verifiedBadge = badgeType;
+      saveState();
+
+      const labelMap = {
+        blue: 'Centang Biru 🔵',
+        green: 'Centang Hijau 🟢',
+        yellow: 'Centang Kuning 🟡',
+        red: 'Centang Merah 🔴',
+        rainbow: 'Centang Rainbow 🌈',
+        none: 'Menghapus Centang Verifikasi'
+      };
+      logAdminAction(`Mengatur ${labelMap[badgeType]} untuk akun @${user.username}`);
+      renderAdminUsersManager();
+      showToast(`Badge @${user.username} diperbarui: ${labelMap[badgeType]}`, 'success');
+    }
+
+    // Complete Ban Modal (1d, 7d, 30d, Permanent, Custom with Menit/Jam/Hari/Minggu/Bulan/Tahun/Permanen)
+    function openAdminBanModal(userId) {
+      const user = getUserById(userId);
+      if (!user) return;
+
+      openGenericModal(`Ban Akun: @${user.username}`, `
+        <div class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-bold mb-1.5">Pilih Paket Durasi Ban</label>
+            <select id="admin-ban-preset" onchange="toggleCustomBanFields(this.value)" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+              <option value="1d">Ban 1 Hari</option>
+              <option value="7d">Ban 7 Hari</option>
+              <option value="30d">Ban 30 Hari</option>
+              <option value="permanent">Ban Permanent</option>
+              <option value="custom">Ban Custom (Atur Angka & Satuan Waktu)</option>
+            </select>
+          </div>
+
+          <div id="custom-ban-box" class="hidden p-3 rounded-2xl bg-zenx-light/70 dark:bg-slate-800 border border-zenx-soft dark:border-slate-700 space-y-2.5">
+            <p class="font-bold text-zenx-primary">Pengaturan Ban Custom</p>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Angka Durasi</label>
+                <input id="custom-ban-amount" type="number" min="1" value="3" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Satuan Waktu</label>
+                <select id="custom-ban-unit" onchange="document.getElementById('custom-ban-amount').disabled = (this.value === 'permanent')" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  <option value="minutes">Menit</option>
+                  <option value="hours">Jam</option>
+                  <option value="days" selected>Hari</option>
+                  <option value="weeks">Minggu</option>
+                  <option value="months">Bulan</option>
+                  <option value="years">Tahun</option>
+                  <option value="permanent">Permanen</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">Alasan Ban (Wajib diisi)</label>
+            <textarea id="admin-ban-reason" rows="2" required placeholder="Contoh: Pelanggaran ketentuan layanan / Aktivitas spam..." class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></textarea>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200">
+            <label class="flex items-center gap-2 font-semibold cursor-pointer">
+              <input id="admin-ban-confirm-cb" type="checkbox" class="accent-red-600 w-4 h-4" />
+              <span>Konfirmasi: Saya yakin ingin memblokir akun @${user.username}.</span>
+            </label>
+          </div>
+
+          <button onclick="executeAdminBan('${user.id}')" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-md transition">
+            Konfirmasi Ban Pengguna
+          </button>
+        </div>
+      `);
+    }
+
+    function toggleCustomBanFields(val) {
+      document.getElementById('custom-ban-box').classList.toggle('hidden', val !== 'custom');
+    }
+
+    function executeAdminBan(userId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const user = getUserById(userId);
+      const preset = document.getElementById('admin-ban-preset').value;
+      const reason = document.getElementById('admin-ban-reason').value.trim();
+      const confirmed = document.getElementById('admin-ban-confirm-cb').checked;
+
+      if (!reason) return showToast('Alasan ban wajib diisi!', 'warning');
+      if (!confirmed) return showToast('Centang kotak konfirmasi sebelum melakukan ban.', 'warning');
+
+      let isPermanent = false;
+      let durationMs = 0;
+      let durationLabel = '';
+
+      if (preset === '1d') { durationMs = 86400000; durationLabel = '1 Hari'; }
+      else if (preset === '7d') { durationMs = 7 * 86400000; durationLabel = '7 Hari'; }
+      else if (preset === '30d') { durationMs = 30 * 86400000; durationLabel = '30 Hari'; }
+      else if (preset === 'permanent') { isPermanent = true; durationLabel = 'Permanen'; }
+      else if (preset === 'custom') {
+        const amt = parseInt(document.getElementById('custom-ban-amount').value, 10) || 1;
+        const unit = document.getElementById('custom-ban-unit').value;
+        const multipliers = {
+          minutes: 60 * 1000,
+          hours: 3600 * 1000,
+          days: 86400 * 1000,
+          weeks: 7 * 86400 * 1000,
+          months: 30 * 86400 * 1000,
+          years: 365 * 86400 * 1000
+        };
+        const unitLabels = {
+          minutes: 'Menit', hours: 'Jam', days: 'Hari', weeks: 'Minggu', months: 'Bulan', years: 'Tahun'
+        };
+        if (unit === 'permanent') {
+          isPermanent = true;
+          durationLabel = 'Permanen';
+        } else {
+          durationMs = amt * multipliers[unit];
+          durationLabel = `${amt} ${unitLabels[unit]}`;
+        }
+      }
+
+      user.banned = {
+        reason,
+        permanent: isPermanent,
+        until: isPermanent ? null : Date.now() + durationMs,
+        bannedBy: currentUser.username
+      };
+      user.online = false;
+      saveState();
+
+      logAdminAction(`Melakukan Ban (${durationLabel}) pada @${user.username} — Alasan: ${reason}`);
+      closeGenericModal();
+      renderAdminUsersManager();
+      showToast(`Akun @${user.username} berhasil diblokir (${durationLabel}).`, 'success');
+    }
+
+    function confirmAdminUnban(userId) {
+      const user = getUserById(userId);
+      if (!user) return;
+      openGenericModal('Konfirmasi Unban Akun', `
+        <div class="space-y-3 text-xs">
+          <p>Apakah Anda yakin ingin mencabut status blokir (Unban) pada akun <strong>@${user.username}</strong>?</p>
+          <div class="flex gap-2 justify-end pt-2">
+            <button onclick="closeGenericModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Batal</button>
+            <button onclick="executeAdminUnban('${user.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Ya, Unban Sekarang</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeAdminUnban(userId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const user = getUserById(userId);
+      if (!user) return;
+      user.banned = null;
+      saveState();
+      logAdminAction(`Mencabut Ban (Unban) untuk akun @${user.username}`);
+      closeGenericModal();
+      renderAdminUsersManager();
+      showToast(`Akun @${user.username} telah diaktifkan kembali.`, 'success');
+    }
+
+    function confirmAdminDeleteUser(userId) {
+      const user = getUserById(userId);
+      if (!user) return;
+      openGenericModal('Konfirmasi Hapus Akun Permanen', `
+        <div class="space-y-3 text-xs">
+          <p class="text-red-600 font-bold">Peringatan: Tindakan ini akan menghapus akun @${user.username} (${user.gmail}) secara permanen dari sistem.</p>
+          <div class="flex gap-2 justify-end pt-2">
+            <button onclick="closeGenericModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Batal</button>
+            <button onclick="executeAdminDeleteUser('${user.id}')" class="px-4 py-2 rounded-xl bg-red-600 text-white font-bold">Hapus Permanen</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeAdminDeleteUser(userId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const user = getUserById(userId);
+      if (!user || user.username === 'zenxdev') return;
+      appState.users = appState.users.filter(u => u.id !== userId);
+      saveState();
+      logAdminAction(`Menghapus akun pengguna @${user.username} (${user.gmail})`);
+      closeGenericModal();
+      renderAdminUsersManager();
+      showToast(`Akun @${user.username} telah dihapus.`, 'info');
+    }
+
+    function renderAdminLogs() {
+      const body = document.getElementById('admin-panel-body');
+      body.innerHTML = `
+        <div class="p-4 rounded-2xl bg-white dark:bg-zenx-darkcard border border-slate-200 dark:border-slate-800 space-y-3">
+          <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">Audit Trail & Riwayat Tindakan Administrator</h4>
+          <div class="space-y-2">
+            ${appState.adminLogs.map(log => `
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <p class="font-bold text-slate-800 dark:text-slate-100">${log.action}</p>
+                  <p class="text-[11px] text-zenx-primary font-semibold mt-0.5">Executor: @${log.admin}</p>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400 shrink-0">${log.time}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------------------
+    // INITIALIZE THEME ON PAGE LOAD
+    // ---------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedTheme = localStorage.getItem('zenx_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        updateThemeIcons(true);
+      }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        try { const user = await loadCloudState(session.user); completeLogin(user); }
+        catch (err) { console.error(err); showToast('Gagal memuat data Supabase: ' + err.message, 'error'); }
+      }
+      supabase.auth.onAuthStateChange(async (event, sessionNow) => {
+        if (event === 'SIGNED_OUT') { supabaseUser = null; }
+      });
+    });
+  </script>
+</body>
+</html>
